@@ -102,6 +102,19 @@ namespace Thetis
         // Setup > Transmit's AM carrier level (%), for the Kainos TX tab (GitHub #117)
         internal NumericUpDownTS AMCarrierControl { get { return udTXAMCarrierLevel; } }
 
+        // opens Setup on the AM carrier box (right-click AM CARRIER on the Kainos TX tab, GitHub #124)
+        internal void ShowAmCarrier()
+        {
+            Show();
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            // every tab page on the way down to the box, outermost last
+            for (Control c = udTXAMCarrierLevel.Parent; c != null; c = c.Parent)
+                if (c is TabPage && c.Parent is TabControl) ((TabControl)c.Parent).SelectedTab = (TabPage)c;
+            BringToFront();
+            Activate();
+            udTXAMCarrierLevel.Focus();
+        }
+
         // opens Setup on this tab (right-click NNR on a VFO flag)
         internal void ShowNnrTab()
         {

@@ -6,6 +6,15 @@ This file records what Kainos changes compared with Thetis, and why, so that fut
 
 Newest first. Each version's section is written to be copied straight into a GitHub release or post. Full notes for each release are in `Documentation/ReleaseNotes/`.
 
+### Kainos 1.0.19 (not yet released)
+
+**New**
+- **Right-click AM CARRIER to open its Setup page** (GitHub #124, Misfit-138). On the TX tab, a right-click on AM CARRIER opens Setup > Transmit with the carrier level box selected.
+
+**Fixed**
+- **AM CARRIER's - / + moved it by 0.1 %** (GitHub #120, Misfit-138). The buttons and the wheel now move it by a whole 1 % (25.3 goes to 26 or 25), and the TX tab shows the decimal as Setup does, so the two read the same. Fine settings are still in Setup.
+- Technical: `KainosUpDown.Step` (0 = the target's Increment) snaps to whole steps; the value is drawn with the target's `DecimalPlaces`; `KainosUpDown.RightClicked`; `Setup.ShowAmCarrier` selects every tab page above `udTXAMCarrierLevel`.
+
 ### Kainos 1.0.18
 
 **New**

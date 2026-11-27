@@ -196,7 +196,9 @@ namespace Thetis
                     c.VisibleChanged += (s, e) => { if (_kainosLayout && !_kainosPlacing) positionKainosColumn(); };
                 if (SetupForm != null && SetupForm.AMCarrierControl != null)
                 {
-                    _kainosAmCarrier = new KainosUpDown(SetupForm.AMCarrierControl, "AM CARRIER", "%", false) { Name = "kainosAmCarrier" };
+                    // whole percent on - / + (Setup's box steps 0.1: GitHub #120); right-click opens Setup there (#124)
+                    _kainosAmCarrier = new KainosUpDown(SetupForm.AMCarrierControl, "AM CARRIER", "%", false) { Name = "kainosAmCarrier", Step = 1 };
+                    _kainosAmCarrier.RightClicked = () => { if (SetupForm != null) SetupForm.ShowAmCarrier(); };
                     // it comes and goes with the mode
                     ModeChangeHandlers += (rx, oldMode, newMode, oldBand, newBand) =>
                     {

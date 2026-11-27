@@ -1218,6 +1218,12 @@ namespace Thetis
         private RectangleF _minus, _plus;
         private int _hover;     // -1 minus, +1 plus
 
+        // what - / + and the wheel move it by, to whole steps (0: the target's own Increment). The AM carrier box steps
+        // by 0.1 in Setup, too fine for these buttons (GitHub #120)
+        public decimal Step { get; set; }
+        // a right click on it (the AM carrier: open Setup there, GitHub #124)
+        public Action RightClicked { get; set; }
+
         public KainosUpDown(NumericUpDown target, string label, string unit, bool signed = true)
         {
             _target = target;
@@ -1248,14 +1254,21 @@ namespace Thetis
             using (StringFormat sr = new StringFormat { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Far })
             {
                 g.DrawString(_label, f, dim, new RectangleF(2, 0, Math.Max(KainosUI.S(40), g.MeasureString(_label, f).Width + 4), Height), sf);
-                g.DrawString(_target.Value.ToString(_signed ? "+0;-0;0" : "0") + " " + _unit, v, txt, new RectangleF(0, 0, _minus.Left - KainosUI.S(8), Height), sr);
+                // as many decimals as the Thetis box shows, so the two read the same (GitHub #120)
+                string d = _target.DecimalPlaces > 0 ? "." + new string('0', _target.DecimalPlaces) : "";
+                g.DrawString(_target.Value.ToString(_signed ? "+0" + d + ";-0" + d + ";0" + d : "0" + d) + " " + _unit, v, txt, new RectangleF(0, 0, _minus.Left - KainosUI.S(8), Height), sr);
             }
         }
 
         private void step(int dir)
         {
             if (!_target.Enabled || dir == 0) return;
-            decimal v = Math.Max(_target.Minimum, Math.Min(_target.Maximum, _target.Value + dir * _target.Increment));
+            decimal v;
+            if (Step > 0)       // to the next whole step: 25.3 goes to 26 or 25
+                v = dir > 0 ? Math.Floor(_target.Value / Step) * Step + Step : Math.Ceiling(_target.Value / Step) * Step - Step;
+            else
+                v = _target.Value + dir * _target.Increment;
+            v = Math.Max(_target.Minimum, Math.Min(_target.Maximum, v));
             if (v != _target.Value) _target.Value = v;
             Invalidate();
         }
@@ -1275,6 +1288,12 @@ namespace Thetis
             base.OnMouseDown(e);
             if (e.Button != MouseButtons.Left) return;
             if (_minus.Contains(e.Location)) step(-1); else if (_plus.Contains(e.Location)) step(1);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            if (e.Button == MouseButtons.Right) RightClicked?.Invoke();
         }
 
         protected override void OnMouseWheel(MouseEventArgs e)
