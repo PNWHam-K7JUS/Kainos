@@ -1151,6 +1151,15 @@ namespace Thetis
 
         public bool HasSection(string key) { return _sections.Exists(x => x.Key == key); }
 
+        // a section whose place isn't in the saved order (it was away when the order was saved) to the first tab
+        public void ToTopIfUnplaced(string key)
+        {
+            Section s = _sections.Find(x => x.Key == key);
+            if (s == null || _order.Contains(key)) return;
+            if (_order.Count == 0) _order = _sections.Select(x => x.Key).ToList();
+            moveTab(s, 0);
+        }
+
         // a section that's gone (a meter container deleted or floated); its place in the saved order is kept
         public void RemoveSection(string key)
         {

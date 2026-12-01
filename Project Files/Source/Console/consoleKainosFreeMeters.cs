@@ -129,7 +129,12 @@ namespace Thetis
             if (_kainosColumn == null) return false;
             bool free = kainosMeterFree, changed = false;
             if (free && _kainosColumn.HasSection("meters")) { _kainosColumn.RemoveSection("meters"); changed = true; }
-            else if (!free && !_kainosColumn.HasSection("meters")) { _kainosColumn.AddSection("meters", "METERS", kainosMetersMeasure, kainosMetersArrange); changed = true; }
+            else if (!free && !_kainosColumn.HasSection("meters"))
+            {
+                _kainosColumn.AddSection("meters", "METERS", kainosMetersMeasure, kainosMetersArrange);
+                _kainosColumn.ToTopIfUnplaced("meters");        // the order saved while it was out has no place for it
+                changed = true;
+            }
             ucMeter m = _kainosMeter;
             if (m != null && !m.IsDisposed && !string.IsNullOrEmpty(KainosMeterId))
             {
