@@ -410,6 +410,18 @@ namespace Thetis
             if (_ready) sendTune();
         }
 
+        // the radio's own RX filter (Hz from the dial, LSB's negative, as Thetis has them), for SSB, data and AM, so
+        // widening the filter for E-SSB or E-AM widens the Kiwi too (Discussion #128). 0, 0: the mode's default.
+        // CW keeps its own passband round the pitch (the Kiwi is tuned a pitch below), and FM its own.
+        public void Tune(double khz, string mode, int filterLow, int filterHigh)
+        {
+            _filterLow = filterLow;
+            _filterHigh = filterHigh;
+            Tune(khz, mode);
+        }
+        private int _filterLow, _filterHigh;
+        private const int KiwiMaxCut = 5900;     // the Kiwi's 12 kHz audio: about ±6 kHz at most
+
         private void setModeOnly(string mode)
         {
             _mode = (mode ?? "usb").ToLowerInvariant();
@@ -420,6 +432,12 @@ namespace Thetis
                 case "am": _lowCut = -4900; _highCut = 4900; break;
                 case "nbfm": _lowCut = -6000; _highCut = 6000; break;
                 default: _mode = "usb"; _lowCut = 300; _highCut = 2700; break;
+            }
+            if ((_mode == "usb" || _mode == "lsb" || _mode == "am") && _filterHigh - _filterLow >= 100)
+            {
+                _lowCut = Math.Max(-KiwiMaxCut, Math.Min(KiwiMaxCut, _filterLow));
+                _highCut = Math.Max(-KiwiMaxCut, Math.Min(KiwiMaxCut, _filterHigh));
+                if (_highCut - _lowCut < 100) { _lowCut = _mode == "lsb" ? -2700 : _mode == "am" ? -4900 : 300; _highCut = _mode == "lsb" ? -300 : _mode == "am" ? 4900 : 2700; }
             }
         }
 

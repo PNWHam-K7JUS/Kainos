@@ -151,6 +151,42 @@ namespace Thetis
             chkRestoreVAC2DeviceDetailsFromTXProfile.Top = 270;
             chkKainosKeepVacOnOff.Location = new Point(chkRestoreVAC1DeviceDetailsFromTXProfile.Left, 292);
             tpTransmit.Controls.Add(chkKainosKeepVacOnOff);
+            addRxFilterFollowsTxOption();
+        }
+
+        // GitHub #119 (NI2M): choosing a TX profile sets RX1's filter to the profile's TX filter (Low / High), so
+        // switching between narrow and wide profiles needn't be followed by setting the RX filter by hand. Off by default.
+        // USB and DIGU as they are; LSB and DIGL mirrored below the dial; AM / SAM / DSB symmetric to the TX High.
+        private CheckBoxTS chkKainosRxFollowsTx;
+
+        private void addRxFilterFollowsTxOption()
+        {
+            chkKainosRxFollowsTx = new CheckBoxTS
+            {
+                Name = "chkKainosRxFollowsTx",
+                Text = "RX filter follows the TX profile's TX filter",
+                Checked = false,
+                AutoSize = true,
+                UseVisualStyleBackColor = true
+            };
+            toolTip1.SetToolTip(chkKainosRxFollowsTx, "When a TX profile loads, RX1's filter is set to the profile's TX filter (Low / High), so your receive\r\n" +
+                "bandwidth matches what you transmit. SSB, digital and AM; other modes keep their filter. Changing the RX filter\r\n" +
+                "afterwards still works as usual.");
+            // the column moves up a few pixels to make room for one more row
+            chkRestoreVAC1DeviceDetailsFromTXProfile.Top = 244;
+            chkRestoreVAC2DeviceDetailsFromTXProfile.Top = 264;
+            chkKainosKeepVacOnOff.Top = 284;
+            chkRecoverPAProfileFromTXProfile.Top = 304;
+            chkKainosRxFollowsTx.Location = new Point(chkRestoreVAC1DeviceDetailsFromTXProfile.Left, 324);
+            tpTransmit.Controls.Add(chkKainosRxFollowsTx);
+            chkKainosRxFollowsTx.CheckedChanged += (s, e) => { if (chkKainosRxFollowsTx.Checked) kainosRxFilterFromTx(); };
+        }
+
+        // after a TX profile has loaded (comboTXProfileName_SelectedIndexChanged)
+        private void kainosRxFilterFromTx()
+        {
+            if (chkKainosRxFollowsTx == null || !chkKainosRxFollowsTx.Checked || initializing || console == null) return;
+            console.KainosRx1FilterFromTx((int)udTXFilterLow.Value, (int)udTXFilterHigh.Value);
         }
 
         #region AetherVoice

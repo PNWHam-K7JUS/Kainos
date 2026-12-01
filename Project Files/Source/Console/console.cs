@@ -52591,6 +52591,7 @@ namespace Thetis
                         if (GetSelectedNR(rx) == 4) { SelectNR(rx, true, 0); } else { SelectNR(rx, true, 4); }
                     }
                     break;
+                case OtherButtonId.NNR: KainosToggleNnr(rx == 2 ? 2 : 1); break;      // Kainos (GitHub #116)
                 case OtherButtonId.NB1:
                     {
                         if (GetSelectedNB(rx) == 1) { SetSelectedNB(rx, 0); } else { SetSelectedNB(rx, 1); }
@@ -52782,6 +52783,7 @@ namespace Thetis
                 case OtherButtonId.ANF:
                     SetupForm.ShowSetupTab(Setup.SetupTab.NR_Tab);
                     break;
+                case OtherButtonId.NNR: if (!IsSetupFormNull) SetupForm.ShowNnrTab(); break;      // Kainos (GitHub #116)
                 case OtherButtonId.NB:
                 case OtherButtonId.NB1:
                 case OtherButtonId.NB2:
@@ -53183,6 +53185,7 @@ namespace Thetis
                 case OtherButtonId.NR2: return GetSelectedNR(rx) == 2;
                 case OtherButtonId.NR3: return GetSelectedNR(rx) == 3;
                 case OtherButtonId.NR4: return GetSelectedNR(rx) == 4;
+                case OtherButtonId.NNR: return KainosNnrOn(rx == 2 ? 2 : 1);      // Kainos (GitHub #116)
                 case OtherButtonId.NB1: return GetSelectedNB(rx) == 1;
                 case OtherButtonId.NB2: return GetSelectedNB(rx) == 2;
                 case OtherButtonId.XPA: 

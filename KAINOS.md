@@ -10,6 +10,11 @@ Newest first. Each version's section is written to be copied straight into a Git
 
 **New**
 - **Right-click AM CARRIER to open its Setup page** (GitHub #124, Misfit-138). On the TX tab, a right-click on AM CARRIER opens Setup > Transmit with the carrier level box selected.
+- **Turn Kainos's own spots off, from Classic too** (GitHub #129, W3UB). Setup > Appearance > Kainos > **Kainos spots** has DX cluster / RBN and POTA activators: the SPOTS tab's DX and POTA switches, which the Classic layout couldn't reach. Untick both and the panadapter shows only the spots your logger sends over TCI.
+- **NNR in a meter container's buttons** (GitHub #116, W3UB). Setup > Appearance > Meters/Gadgets > Other Buttons lists NNR next to NR4: on/off, lit while on, right-click for its Setup page.
+- **The Kiwi follows your RX filter** (Discussion #128, VE2XK). Following VFO A or B, the KiwiSDR's passband is now your receiver's filter in SSB, digital and AM (up to ±5.9 kHz, the Kiwi's limit), so a wide E-SSB or E-AM filter widens the Kiwi too. It was fixed at 300 - 2700 Hz (±4.9 kHz on AM). CW and FM keep their own.
+- **RX filter follows the TX profile** (GitHub #119, NI2M). Setup > Transmit > **RX filter follows the TX profile's TX filter** (off by default): when a TX profile loads, RX1's filter becomes the profile's TX Low / High (mirrored in LSB, symmetric in AM), so switching between narrow and wide profiles no longer needs the RX filter set by hand.
+- Technical: `Console.KainosSetSpotSource` (consoleKainosSpots.cs); `OtherButtonId.NNR = 900` (a fixed number clear of the list, bit group 1 bit 22), toggled by `KainosToggleNnr`, which now calls `SetGeneralSetting`; `KiwiClient.Tune(khz, mode, low, high)` and `Console.kiwiFollowFilter`; `Setup.kainosRxFilterFromTx` after `loadTXProfile`, `Console.KainosRx1FilterFromTx` (Var 1 filter via `SelectRX1VarFilter` + `UpdateRX1Filters`).
 
 **Fixed**
 - **AM CARRIER's - / + moved it by 0.1 %** (GitHub #120, Misfit-138). The buttons and the wheel now move it by a whole 1 % (25.3 goes to 26 or 25), and the TX tab shows the decimal as Setup does, so the two read the same. Fine settings are still in Setup.

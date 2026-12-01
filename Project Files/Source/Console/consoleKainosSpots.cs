@@ -197,6 +197,16 @@ namespace Thetis
 
         // turnedOn: the user has just turned DX or POTA on, so the spots are shown on the panadapter (once; turning them
         // off there with the Pan button or Setup then sticks)
+        // Setup > Appearance > Kainos > Kainos spots (GitHub #129, W3UB): the SPOTS tab's DX and POTA switches, for the
+        // Classic layout too, where the SPOTS tab isn't shown. With both off, spots come only from TCI (a logger).
+        internal void KainosSetSpotSource(bool cluster, bool on)
+        {
+            if (cluster) { if (KainosSpotting.ClusterOn == on) return; KainosSpotting.ClusterOn = on; }
+            else { if (KainosSpotting.PotaOn == on) return; KainosSpotting.PotaOn = on; }
+            kainosSpotsChanged(on);
+            if (_spotButtons != null) _spotButtons.Invalidate();
+        }
+
         private void kainosSpotsChanged(bool turnedOn)
         {
             if (turnedOn) kainosShowSpotsOnPanadapter(true);

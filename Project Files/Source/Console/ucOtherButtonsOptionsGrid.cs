@@ -248,6 +248,8 @@ namespace Thetis
         _MACRO_29,
         _MACRO_30,
 
+        NNR = 900,              // Kainos: its neural noise reduction (GitHub #116); a fixed number, clear of the list above
+
         INFO_TEXT = 998,
         SPLITTER = 999,
 
@@ -550,6 +552,7 @@ namespace Thetis
             (OtherButtonId.NR2,            1, 2, "NR2", "", "", "NR2 on/off"),
             (OtherButtonId.NR3,            1, 3, "NR3", "", "", "NR3 on/off"),
             (OtherButtonId.NR4,            1, 4, "NR4", "", "", "NR4 on/off"),
+            (OtherButtonId.NNR,            1, 22, "NNR", "", "", "Kainos neural noise reduction on/off (right-click: its settings)"),
             (OtherButtonId.ANF,            1, 5, "ANF", "", "", "Auto notch filter"),
             (OtherButtonId.NB,             1, 6, "NB", "", "", "Cycle through noise blankers"),
             (OtherButtonId.NB1,            1, 7, "NB1", "", "", "NB1 on/off"),

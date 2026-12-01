@@ -9867,6 +9867,7 @@ namespace Thetis
             if (loadTXProfile(comboTXProfileName.Text))
             {
                 _current_profile = comboTXProfileName.Text;
+                kainosRxFilterFromTx();     // Kainos: RX filter follows the TX profile, if chosen (GitHub #119)
             }
             else
             {

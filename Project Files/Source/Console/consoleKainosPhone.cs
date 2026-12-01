@@ -30,6 +30,24 @@ namespace Thetis
     // layout is recorded first (kainosRecord) and put back in Classic (kainosUnfitPanels).
     public partial class Console
     {
+        // GitHub #119 (NI2M): RX1's filter set from a TX profile's TX filter (Setup > Transmit, "RX filter follows the TX
+        // profile's TX filter"). As the Var 1 filter, the way Thetis's own filter edits do it.
+        internal void KainosRx1FilterFromTx(int txLow, int txHigh)
+        {
+            if (txHigh <= txLow) return;
+            int lo, hi;
+            switch (_rx1_dsp_mode)
+            {
+                case DSPMode.USB: case DSPMode.DIGU: lo = txLow; hi = txHigh; break;
+                case DSPMode.LSB: case DSPMode.DIGL: lo = -txHigh; hi = -txLow; break;
+                case DSPMode.AM: case DSPMode.SAM: case DSPMode.DSB: lo = -txHigh; hi = txHigh; break;
+                default: return;        // CW, FM, DRM, SPEC keep their own
+            }
+            if ((int)udFilterLow.Value == lo && (int)udFilterHigh.Value == hi) return;
+            SelectRX1VarFilter(false);
+            UpdateRX1Filters(lo, hi);
+        }
+
         private Label[] _kainosPhoneCaps;
         private KainosDropDown _kainosProfileDrop;
         // AM's carrier level (Setup > Transmit), in AM and SAM only, under the sliders (GitHub #117, Misfit-138)

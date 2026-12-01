@@ -56,6 +56,7 @@ namespace Thetis
             _nnrOn[rx - 1] = !_nnrOn[rx - 1];
             nnrSave();
             nnrTick();
+            SetGeneralSetting(rx, OtherButtonId.NNR, _nnrOn[rx - 1]);     // a meter container's NNR button (GitHub #116)
         }
 
         internal void KainosNnrLoad()
@@ -74,6 +75,9 @@ namespace Thetis
                 _nnrTimer.Start();
                 nnrAddDspMenuItems();
             }
+            // meter containers' NNR buttons (GitHub #116) show the saved state
+            SetGeneralSetting(1, OtherButtonId.NNR, _nnrOn[0]);
+            SetGeneralSetting(2, OtherButtonId.NNR, _nnrOn[1]);
         }
 
         // NNR in Thetis's DSP menus too (RX1's and RX2's), for the Classic layout and its collapsed view, which have no

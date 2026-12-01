@@ -411,6 +411,15 @@ namespace Thetis
         internal bool KiwiFollowB { get { return _kiwiFollow && _kiwiFollowB; } }
         private string kiwiFollowMode { get { return kiwiMode(_kiwiFollowB && RX2Enabled ? _rx2_dsp_mode : _rx1_dsp_mode); } }
 
+        // the followed receiver's RX filter, which the Kiwi's passband follows in SSB, data and AM (Discussion #128)
+        private int _kiwiLastLow, _kiwiLastHigh;
+        private void kiwiFollowFilter(out int lo, out int hi)
+        {
+            bool rx2 = _kiwiFollowB && RX2Enabled;
+            lo = rx2 ? RX2FilterLow : RX1FilterLow;
+            hi = rx2 ? RX2FilterHigh : RX1FilterHigh;
+        }
+
         private static string kiwiMode(DSPMode m)
         {
             switch (m)
@@ -433,7 +442,8 @@ namespace Thetis
             _kiwiLastMode = kiwiFollowMode;
             _kiwiLastKhz = kiwiFollowKhz(_kiwiLastMode);
             _kiwi.CwPitch = cw_pitch;
-            if (_kiwiFollow) _kiwi.Connect(r.Url, KainosMyCallsign, _kiwiLastKhz, _kiwiLastMode);
+            kiwiFollowFilter(out _kiwiLastLow, out _kiwiLastHigh);
+            if (_kiwiFollow) { _kiwi.Tune(_kiwiLastKhz, _kiwiLastMode, _kiwiLastLow, _kiwiLastHigh); _kiwi.Connect(r.Url, KainosMyCallsign, _kiwiLastKhz, _kiwiLastMode); }
             else _kiwi.Connect(r.Url, KainosMyCallsign, KiwiOwnKhz, KiwiOwnMode);
         }
 
@@ -545,11 +555,15 @@ namespace Thetis
                 string mode = kiwiFollowMode;
                 double khz = kiwiFollowKhz(mode);
                 _kiwi.CwPitch = cw_pitch;
-                if (Math.Abs(khz - _kiwiLastKhz) > 0.0005 || mode != _kiwiLastMode)
+                int lo, hi;
+                kiwiFollowFilter(out lo, out hi);
+                if (Math.Abs(khz - _kiwiLastKhz) > 0.0005 || mode != _kiwiLastMode || lo != _kiwiLastLow || hi != _kiwiLastHigh)
                 {
                     _kiwiLastKhz = khz;
                     _kiwiLastMode = mode;
-                    _kiwi.Tune(khz, mode);
+                    _kiwiLastLow = lo;
+                    _kiwiLastHigh = hi;
+                    _kiwi.Tune(khz, mode, lo, hi);
                 }
             }
             kiwiWfTick();

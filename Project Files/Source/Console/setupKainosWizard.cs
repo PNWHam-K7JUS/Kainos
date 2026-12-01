@@ -90,6 +90,44 @@ namespace Thetis
             page.Controls.Add(txtKainosUpdate);
 
             addKainosBandPlanControls(page);
+            addKainosSpotSourceControls(page);
+        }
+
+        // ---- Kainos's own spot sources (GitHub #129, W3UB): the SPOTS tab's DX and POTA switches, here too so the
+        // Classic layout can turn them off and keep only a logger's spots over TCI. Not saved here: the console keeps
+        // them with the rest of its spot settings (txtKainosSpots); the boxes show its state whenever Setup is shown ----
+        private CheckBoxTS chkKainosSpotsDx, chkKainosSpotsPota;
+        private bool _kainosSpotSync;
+
+        private void addKainosSpotSourceControls(TabPage page)
+        {
+            GroupBoxTS grp = new GroupBoxTS { Name = "grpKainosSpots", Text = "Kainos spots", Location = new Point(560, 312), Size = new Size(166, 84) };
+            chkKainosSpotsDx = new CheckBoxTS { Name = "chkKainosSpotsDx", Text = "DX cluster / RBN", Location = new Point(12, 22), AutoSize = true };
+            chkKainosSpotsPota = new CheckBoxTS { Name = "chkKainosSpotsPota", Text = "POTA activators", Location = new Point(12, 48), AutoSize = true };
+            toolTip1.SetToolTip(chkKainosSpotsDx, "Kainos's own spots from the DX cluster (or RBN) chosen on the SPOTS tab.\r\n" +
+                "Untick both to see only the spots your logger sends over TCI (Setup > Serial/Network/Midi CAT > Network).");
+            toolTip1.SetToolTip(chkKainosSpotsPota, "Kainos's own spots of POTA activators (from pota.app).\r\n" +
+                "Untick both to see only the spots your logger sends over TCI.");
+            chkKainosSpotsDx.CheckedChanged += (s, e) => { if (!_kainosSpotSync && !initializing) console.KainosSetSpotSource(true, chkKainosSpotsDx.Checked); };
+            chkKainosSpotsPota.CheckedChanged += (s, e) => { if (!_kainosSpotSync && !initializing) console.KainosSetSpotSource(false, chkKainosSpotsPota.Checked); };
+            grp.Controls.Add(chkKainosSpotsDx);
+            grp.Controls.Add(chkKainosSpotsPota);
+            page.Controls.Add(grp);
+            // the SPOTS tab can change them while Setup is closed
+            VisibleChanged += (s, e) => { if (Visible) kainosSpotSourcesShow(); };
+            page.Enter += (s, e) => kainosSpotSourcesShow();
+        }
+
+        private void kainosSpotSourcesShow()
+        {
+            if (chkKainosSpotsDx == null) return;
+            _kainosSpotSync = true;
+            try
+            {
+                chkKainosSpotsDx.Checked = KainosSpotting.ClusterOn;
+                chkKainosSpotsPota.Checked = KainosSpotting.PotaOn;
+            }
+            finally { _kainosSpotSync = false; }
         }
 
         // ---- the licence-aware band plan: on or off, and the country and licence class (shared with the wizard,
