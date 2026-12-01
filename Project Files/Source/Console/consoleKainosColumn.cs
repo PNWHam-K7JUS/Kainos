@@ -1047,6 +1047,11 @@ namespace Thetis
         // the saved tab state's items ("meters", "-band"), so a section added later (a meter container's) starts on or off
         // as it was saved
         private string[] _stateItems = new string[0];
+        // tabs not here just now (a meter container not loaded yet, or one / the METERS meter placed on the screen or
+        // popped out, GitHub #97): their saved state ("-ctr:x") and the tab they sat before, so they're saved, and come
+        // back, in the same place
+        private readonly List<KeyValuePair<string, string>> _absent = new List<KeyValuePair<string, string>>();
+        private static string stateKey(string item) { return item.TrimStart('-'); }
         // dragging a tab chip to a new place: the chip pressed, where, and where it would go (index in _sections)
         private Section _pressed, _dragging;
         private Point _pressAt;
@@ -1144,12 +1149,29 @@ namespace Thetis
         public void AddSection(string key, string title, Func<int, int> measure, Action<Rectangle> arrange, bool defaultOn = true)
         {
             bool on = _stateItems.Contains(key) || (!_stateItems.Contains("-" + key) && defaultOn);
+            int ab = _absent.FindIndex(a => stateKey(a.Key) == key);
+            if (ab >= 0) { on = !_absent[ab].Key.StartsWith("-"); _absent.RemoveAt(ab); }
             _sections.Add(new Section { Key = key, Title = title, On = on, DefaultOn = defaultOn, Measure = measure, Arrange = arrange, Added = _sections.Count });
             applyOrder();
             Invalidate();
         }
 
         public bool HasSection(string key) { return _sections.Exists(x => x.Key == key); }
+
+        // list (of keys, or of state items: "-key") with the absent tabs put back before the tab each sat
+        // before; the last first, so one that sat before another absent tab finds it there
+        private List<string> withAbsent(List<string> list, bool stateItems)
+        {
+            for (int i = _absent.Count - 1; i >= 0; i--)
+            {
+                string item = stateItems ? _absent[i].Key : stateKey(_absent[i].Key);
+                string key = stateKey(_absent[i].Key);
+                if (list.Any(x => stateKey(x) == key)) continue;
+                int at = _absent[i].Value == null ? -1 : list.FindIndex(x => stateKey(x) == _absent[i].Value);
+                if (at < 0) list.Add(item); else list.Insert(at, item);
+            }
+            return list;
+        }
 
         // a section whose place isn't in the saved order (it was away when the order was saved) to the first tab
         public void ToTopIfUnplaced(string key)
@@ -1165,6 +1187,10 @@ namespace Thetis
         {
             Section s = _sections.Find(x => x.Key == key);
             if (s == null) return;
+            int at = _sections.IndexOf(s);
+            if (_order.Count == 0) _order = _sections.Select(x => x.Key).ToList();     // keeps its place while it's away
+            _absent.RemoveAll(a => stateKey(a.Key) == key);
+            _absent.Add(new KeyValuePair<string, string>((s.On ? "" : "-") + key, at + 1 < _sections.Count ? _sections[at + 1].Key : null));
             _sections.Remove(s);
             _heights.Remove(s);
             if (_hoverTab == s) _hoverTab = null;
@@ -1198,7 +1224,7 @@ namespace Thetis
             _sections.RemoveAt(from);
             if (index > from) index--;
             _sections.Insert(index, s);
-            _order = _sections.Select(x => x.Key).ToList();
+            _order = withAbsent(_sections.Select(x => x.Key).ToList(), false);
             Invalidate();
             TabsChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -1230,9 +1256,9 @@ namespace Thetis
         {
             get
             {
-                // a meter container's tab that isn't here just now (not loaded yet, or floated) keeps its saved state
-                IEnumerable<string> absent = _stateItems.Where(i => i.TrimStart('-').StartsWith(ContainerKeyPrefix) && !HasSection(i.TrimStart('-')));
-                return string.Join(",", _sections.Select(s => (s.On ? "" : "-") + s.Key).Concat(absent).Concat(_oneRow ? new[] { OneRowToken } : new string[0]));
+                // a tab that isn't here just now keeps its saved state, in its place
+                List<string> items = withAbsent(_sections.Select(s => (s.On ? "" : "-") + s.Key).ToList(), true);
+                return string.Join(",", items.Concat(_oneRow ? new[] { OneRowToken } : new string[0]));
             }
             set
             {
@@ -1240,6 +1266,10 @@ namespace Thetis
                 _oneRow = items.Contains(OneRowToken);
                 items = items.Where(i => i != OneRowToken).ToArray();
                 _stateItems = items;
+                _absent.Clear();
+                for (int i = 0; i < items.Length; i++)
+                    if (!HasSection(stateKey(items[i])))
+                        _absent.Add(new KeyValuePair<string, string>(items[i], i + 1 < items.Length ? stateKey(items[i + 1]) : null));
                 foreach (Section s in _sections)
                     s.On = items.Contains(s.Key) || (!items.Contains("-" + s.Key) && s.DefaultOn);
                 _order = items.Select(i => i.TrimStart('-')).ToList();
