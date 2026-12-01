@@ -73,8 +73,7 @@ namespace Thetis
             else
             {
                 if (!_kainosFreeIds.Remove(m.ID)) return;
-                if (m.ContextMenuStrip == _kainosFreeMenu) m.ContextMenuStrip = null;
-                if (m.DisplayContainer != null && m.DisplayContainer.ContextMenuStrip == _kainosFreeMenu) m.DisplayContainer.ContextMenuStrip = null;
+                if (_kainosFreeMenu != null) kainosFreeMenuSet(m, null, _kainosFreeMenu);
             }
             KainosRaiseSettingsChanged();
             positionKainosColumn();
@@ -120,8 +119,15 @@ namespace Thetis
                         (o, a) => { if (!IsSetupFormNull) SetupForm.ShowMultiMeterSetupTab(m2.ID); }) { ForeColor = KainosUI.Text });
                 };
             }
-            if (m.ContextMenuStrip == null) m.ContextMenuStrip = _kainosFreeMenu;
-            if (m.DisplayContainer != null && m.DisplayContainer.ContextMenuStrip == null) m.DisplayContainer.ContextMenuStrip = _kainosFreeMenu;
+            // on the container and each part of it (its title bar too: a short container is mostly title bar while the
+            // pointer is over it), where Thetis has no menu of its own
+            kainosFreeMenuSet(m, _kainosFreeMenu, null);
+        }
+
+        private static void kainosFreeMenuSet(Control c, ContextMenuStrip menu, ContextMenuStrip from)
+        {
+            if (c.ContextMenuStrip == from) c.ContextMenuStrip = menu;
+            foreach (Control k in c.Controls) kainosFreeMenuSet(k, menu, from);
         }
 
         // the column's tab menu, for a container's tab
