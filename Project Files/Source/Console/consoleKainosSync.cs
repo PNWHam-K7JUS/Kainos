@@ -156,6 +156,7 @@ namespace Thetis
                 if (l.Parent != grpVFOBetween) grpVFOBetween.Controls.Add(l);
                 l.BringToFront();
             }
+            kainosQmbShow();        // "Quick mem 2/5" (consoleKainosQmb.cs)
         }
 
         // Classic: Kainos's captions away (the recorded bounds and fonts are put back by kainosUnfitPanels)

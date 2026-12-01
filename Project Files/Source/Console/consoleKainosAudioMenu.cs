@@ -26,7 +26,8 @@ namespace Thetis
 {
     // The Kainos layout's menu bar, grouped: Audio (in place of Equalizer and Kainos Audio), Modes (FreeDV, RTTY, CW,
     // CWX) and Tools (XVTRs, Linearity, RA, Finder). The grouped items' own menu entries are hidden while it's on; the
-    // new entries do what they did. Classic keeps Thetis's menu bar as it was.
+    // new entries do what they did. Classic keeps Thetis's menu bar, but with Digi Modes too in place of the separate
+    // FreeDV / RTTY / CW / CWX and modules' items, and Kiwi (GitHub #121).
     public partial class Console
     {
         private ToolStripMenuItem _kainosAudioMenu, _kainosModesMenu, _kainosToolsMenu;
@@ -56,7 +57,7 @@ namespace Thetis
             menuStrip1.Items.Insert(menuStrip1.Items.IndexOf(equalizerToolStripMenuItem), _kainosAudioMenu);
 
             // Digi Modes: the operating modes Kainos adds windows for (RTTY and CW ticked while their terminal is open)
-            _kainosModesMenu = new ToolStripMenuItem("Digi Modes") { Name = "kainosModesMenu", Visible = false };
+            _kainosModesMenu = new ToolStripMenuItem("Digi Modes") { Name = "kainosModesMenu", Visible = false, ForeColor = cWXToolStripMenuItem.ForeColor };
             ToolStripMenuItem rtty = item("RTTY", "The RTTY terminal (open / close).", () => { if (_rttyOpen) RttyClose(); else RttyOpen(); });
             ToolStripMenuItem cw = item("CW", "The CW terminal (open / close).", () => { if (_cwOpen) CwClose(); else CwOpen(); });
             _kainosModesMenu.DropDownItems.AddRange(new ToolStripItem[]
@@ -80,6 +81,13 @@ namespace Thetis
                 item("Finder...", "Find any setting in Kainos by name.", () => finderMenuItem_Click(this, EventArgs.Empty)),
             });
             menuStrip1.Items.Insert(menuStrip1.Items.IndexOf(_kainosModesMenu) + 1, _kainosToolsMenu);
+            kiwiClassicItemCreate();        // consoleKainosKiwiWindow.cs
+        }
+
+        // the grouped items that Digi Modes stands in for in Classic too
+        private ToolStripItem[] kainosModesItems
+        {
+            get { return new ToolStripItem[] { freeDVToolStripMenuItem, rttyToolStripMenuItem, cwToolStripMenuItem, cWXToolStripMenuItem }; }
         }
 
         // the items the grouped menus take over
@@ -97,9 +105,12 @@ namespace Thetis
         private void kainosAudioMenuOn(bool on)
         {
             kainosAudioMenuCreate();
-            _kainosAudioMenu.Visible = _kainosModesMenu.Visible = _kainosToolsMenu.Visible = on;
-            foreach (ToolStripItem i in kainosGroupedItems) if (i != null) i.Visible = !on;
-            foreach (ToolStripItem i in _kainosModuleClassicItems) i.Visible = !on;        // modules' items (consoleKainosModules.cs)
+            _kainosAudioMenu.Visible = _kainosToolsMenu.Visible = on;
+            _kainosModesMenu.Visible = true;        // both layouts (Classic: GitHub #121)
+            _kiwiClassicItem.Visible = !on;         // Kainos layout has the KIWI tab
+            ToolStripItem[] modes = kainosModesItems;
+            foreach (ToolStripItem i in kainosGroupedItems) if (i != null) i.Visible = !on && Array.IndexOf(modes, i) < 0;
+            foreach (ToolStripItem i in _kainosModuleClassicItems) i.Visible = !on && kainosModuleToolsItem(i);     // modules' items (consoleKainosModules.cs)
         }
 
         private void kainosOpenPluginPage()

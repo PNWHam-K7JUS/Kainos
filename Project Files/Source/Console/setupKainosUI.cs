@@ -144,6 +144,8 @@ namespace Thetis
             };
             txtKainosPanMine = new TextBoxTS { Name = "txtKainosPanMine", Visible = false, Text = "" };
             tpAppearanceKainos.Controls.Add(txtKainosPanMine);
+            txtKainosQmb = new TextBoxTS { Name = "txtKainosQmb", Visible = false, Text = "" };     // quick memory bank (D#123)
+            tpAppearanceKainos.Controls.Add(txtKainosQmb);
             kainosHookPanColourChanges();
             grpPan.Controls.Add(chkKainosPanColours);
             grpPan.Controls.Add(chkKainosBackdrop);
@@ -211,6 +213,7 @@ namespace Thetis
         // one the user changes there is theirs from then on (GitHub #112). Only while Setup is open and not loading, as
         // the buttons also say Changed when the saved colours are put into them.
         private TextBoxTS txtKainosPanMine;
+        private TextBoxTS txtKainosQmb;
 
         private void kainosHookPanColourChanges()
         {
@@ -276,6 +279,7 @@ namespace Thetis
                     txtKainosAutoNotch.Text = console.KainosAutoNotchSettings;
                     txtKainosNnr.Text = console.KainosNnrSettings;
                     txtKainosPanMine.Text = console.KainosPanColoursMine;
+                    txtKainosQmb.Text = console.KainosQmbSettings;
                 };
             }
             _kainosApplyingUI = true;
@@ -292,6 +296,8 @@ namespace Thetis
                 console.KainosNnrSettings = txtKainosNnr.Text;
                 console.KainosPanColoursMine = txtKainosPanMine.Text;
                 console.KainosNnrLoad();
+                console.KainosQmbSettings = txtKainosQmb.Text;
+                console.KainosQmbLoad();
                 console.KainosCwSettings = txtKainosCw.Text;
                 console.CwLoadSettings();
                 console.KainosRttyMacros = txtKainosRttyMacros.Text;

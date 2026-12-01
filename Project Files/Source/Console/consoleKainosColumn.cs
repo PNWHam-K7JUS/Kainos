@@ -167,7 +167,7 @@ namespace Thetis
                 // Peak buttons) isn't repainted by the layout, and kept its old-scale picture (GitHub #27)
                 KainosUI.ScaleChanged += (s, e) => { kainosUnfitPanels(); positionKainosColumn(); Invalidate(true); };
             }
-            _kainosColumn.TabState = KainosColumnTabs;
+            _kainosColumn.TabState = kainosAudioTabsFrom(KainosColumnTabs);     // KAINOS AUDIO split in two (#118)
             kainosUnfitPanels();        // a skin load can have set the mode panels' layout again
             kainosPartsOn();
             if (_kainosShown) kainosAttachMeter();

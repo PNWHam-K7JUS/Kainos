@@ -34,7 +34,7 @@ namespace Thetis
     public partial class Console
     {
         private KainosActionGrid _kainosEqGrid, _kainosAudioRx, _kainosAudioTx, _kainosFreeDvGrid, _kainosMemoryButtons;
-        private KainosTextLine _kainosAudioRxLabel, _kainosAudioTxLabel, _kainosFreeDvStatus;
+        private KainosTextLine _kainosFreeDvStatus;
         private KainosMemoryList _kainosMemoryList;
         private Timer _kainosTabTimer;
 
@@ -71,13 +71,13 @@ namespace Thetis
             _kainosEqGrid.Add("Equalizer...", () => false, () => equalizerToolStripMenuItem_Click(this, EventArgs.Empty), ice);
             _kainosColumn.AddSection("eq", "EQ", w => _kainosEqGrid.PreferredHeight(w), r => _kainosEqGrid.SetBounds(r.Left, r.Top, r.Width, r.Height), false);
 
-            // KAINOS AUDIO: each stage of the receive and transmit chains on / off, in chain order, plus BYPASS
-            // and the Kainos Audio window
-            _kainosAudioRxLabel = new KainosTextLine(() => "Receive", () => KainosUI.Dim);
-            _kainosAudioTxLabel = new KainosTextLine(() => "Transmit", () => KainosUI.Dim);
+            // KAINOS AUDIO RX and KAINOS AUDIO TX: each stage of the receive / transmit chain on / off, in chain order,
+            // plus BYPASS and the Kainos Audio window. Two tabs, so the side you don't use can be hidden (GitHub #118;
+            // they were one KAINOS AUDIO tab: a saved "audio" becomes both, kainosAudioTabsFrom)
             _kainosAudioRx = kainosStripGrid(true);
             _kainosAudioTx = kainosStripGrid(false);
-            _kainosColumn.AddSection("audio", "KAINOS AUDIO", kainosAudioMeasure, kainosAudioArrange, false);
+            _kainosColumn.AddSection("audiorx", "KAINOS AUDIO RX", w => _kainosAudioRx.PreferredHeight(w), r => _kainosAudioRx.SetBounds(r.Left, r.Top, r.Width, r.Height), false);
+            _kainosColumn.AddSection("audiotx", "KAINOS AUDIO TX", w => _kainosAudioTx.PreferredHeight(w), r => _kainosAudioTx.SetBounds(r.Left, r.Top, r.Width, r.Height), false);
             AetherStripRX.Changed += (s, e) => _kainosAudioRx.Invalidate();
             AetherStripTX.Changed += (s, e) => _kainosAudioTx.Invalidate();
 
@@ -103,7 +103,7 @@ namespace Thetis
             kainosAddKiwiSection();         // KIWI: consoleKainosKiwi.cs
             kainosAddScopeSection();        // AUDIO SCOPE: consoleKainosAudioScope.cs
 
-            foreach (Control c in new Control[] { _kainosPaDrop, _kainosPaButtons, _kainosEqGrid, _kainosAudioRxLabel, _kainosAudioTxLabel, _kainosAudioRx, _kainosAudioTx,
+            foreach (Control c in new Control[] { _kainosPaDrop, _kainosPaButtons, _kainosEqGrid, _kainosAudioRx, _kainosAudioTx,
                                                   _kainosFreeDvStatus, _kainosFreeDvGrid, _kainosMemoryList, _kainosMemoryButtons })
                 _kainosColumn.Viewport.Controls.Add(c);
 
@@ -173,20 +173,13 @@ namespace Thetis
             if (_frmAether != null && !_frmAether.IsDisposed) _frmAether.SetSide(rx);
         }
 
-        private int kainosAudioMeasure(int w)
+        // the saved tabs from before the split: the one KAINOS AUDIO tab ("audio", or "-audio" when off) becomes both
+        private static string kainosAudioTabsFrom(string tabs)
         {
-            int line = KainosUI.S(18);
-            return line + _kainosAudioRx.PreferredHeight(w) + KainosUI.S(8) + line + _kainosAudioTx.PreferredHeight(w);
-        }
-
-        private void kainosAudioArrange(Rectangle r)
-        {
-            int line = KainosUI.S(18), y = r.Top;
-            _kainosAudioRxLabel.SetBounds(r.Left, y, r.Width, line); y += line;
-            int h = _kainosAudioRx.PreferredHeight(r.Width);
-            _kainosAudioRx.SetBounds(r.Left, y, r.Width, h); y += h + KainosUI.S(8);
-            _kainosAudioTxLabel.SetBounds(r.Left, y, r.Width, line); y += line;
-            _kainosAudioTx.SetBounds(r.Left, y, r.Width, _kainosAudioTx.PreferredHeight(r.Width));
+            if (string.IsNullOrEmpty(tabs)) return tabs;
+            return string.Join(",", tabs.Split(',').SelectMany(t =>
+                t == "audio" ? new[] { "audiorx", "audiotx" } :
+                t == "-audio" ? new[] { "-audiorx", "-audiotx" } : new[] { t }));
         }
 
         #endregion

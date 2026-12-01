@@ -84,6 +84,9 @@ namespace Thetis
         // ---- menu items: the Modes menu in Kainos layout, the menu bar in Classic ----
 
         private readonly List<ToolStripMenuItem> _kainosModuleClassicItems = new List<ToolStripMenuItem>();
+        // Classic shows a module's own menu bar item only for a tool: a mode is in Digi Modes there too (GitHub #121)
+        private readonly HashSet<ToolStripItem> _kainosModuleToolsClassic = new HashSet<ToolStripItem>();
+        private bool kainosModuleToolsItem(ToolStripItem i) { return _kainosModuleToolsClassic.Contains(i); }
 
         // tools: in the Tools menu rather than Modes (a module's dock button, IKainosDock)
         internal KainosModuleMenuItem KainosAddModuleMenuItem(string text, string tip, Action click, bool tools = false)
@@ -100,7 +103,8 @@ namespace Thetis
             int at = menuStrip1.Items.IndexOf(cwToolStripMenuItem);
             menuStrip1.Items.Insert(at >= 0 ? at + 1 + _kainosModuleClassicItems.Count : menuStrip1.Items.Count, classic);
             _kainosModuleClassicItems.Add(classic);
-            classic.Visible = !_kainosLayout;
+            if (tools) _kainosModuleToolsClassic.Add(classic);
+            classic.Visible = !_kainosLayout && tools;
             return new KainosModuleMenuItem(this, modes, classic);
         }
 
@@ -115,6 +119,7 @@ namespace Thetis
             }
             menuStrip1.Items.Remove(classic);
             _kainosModuleClassicItems.Remove(classic);
+            _kainosModuleToolsClassic.Remove(classic);
             modes.Dispose();
             classic.Dispose();
         }

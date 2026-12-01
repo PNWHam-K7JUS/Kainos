@@ -182,8 +182,44 @@ namespace Thetis
         [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
 
+        // the KIWI tab in Kainos layout (its controls are made once: kiwiMake; in Classic they live in the Kiwi
+        // window, consoleKainosKiwiWindow.cs)
         private void kainosAddKiwiSection()
         {
+            kiwiMake();
+            if (!KiwiWindowOpen)
+                foreach (Control c in kiwiControls) _kainosColumn.Viewport.Controls.Add(c);
+            _kainosColumn.AddSection("kiwi", "KIWI", kiwiMeasure, kiwiArrange, false);
+        }
+
+        private Control[] kiwiControls { get { return new Control[] { _kiwiStatus, _kiwiButtons, _kiwiTune, _kiwiVolume, _kiwiTxHoldUpDown, _kiwiOutButton, _kiwiSearch, _kiwiList }; } }
+
+        private int kiwiMeasure(int w)
+        {
+            int row = KainosUI.S(26), gap = KainosUI.S(6);
+            return KainosUI.S(20) + gap + _kiwiButtons.PreferredHeight(w) + gap + (row + gap) * 5 + _kiwiList.PreferredHeight;
+        }
+
+        private void kiwiArrange(Rectangle r)
+        {
+            int row = KainosUI.S(26), gap = KainosUI.S(6);
+            int y = r.Top;
+            _kiwiStatus.SetBounds(r.Left, y, r.Width, KainosUI.S(20)); y += KainosUI.S(20) + gap;
+            int bh = _kiwiButtons.PreferredHeight(r.Width);
+            _kiwiButtons.SetBounds(r.Left, y, r.Width, bh); y += bh + gap;
+            _kiwiTune.SetBounds(r.Left, y, r.Width, row); y += row + gap;
+            _kiwiVolume.SetBounds(r.Left, y, r.Width, row); y += row + gap;
+            _kiwiTxHoldUpDown.SetBounds(r.Left, y, r.Width, row); y += row + gap;
+            _kiwiOutButton.SetBounds(r.Left, y, r.Width, row); y += row + gap;
+            _kiwiSearch.SetBounds(r.Left, y + (row - _kiwiSearch.PreferredHeight) / 2, r.Width, _kiwiSearch.PreferredHeight); y += row + gap;
+            _kiwiList.SetBounds(r.Left, y, r.Width, _kiwiList.PreferredHeight);
+        }
+
+        private bool _kiwiMade;
+        private void kiwiMake()
+        {
+            if (_kiwiMade) return;
+            _kiwiMade = true;
             _kiwiStatus = new KainosTextLine(() => _kiwiState, () => _kiwi != null && _kiwi.Connected ? KainosUI.Text : KainosUI.Dim);
             _kiwiButtons = new KainosActionGrid(3);
             _kiwiButtons.Add("Refresh", () => _kiwiLoading, kiwiRefresh, KainosUI.Tone.Ice);
@@ -231,22 +267,6 @@ namespace Thetis
             _kiwiSearch.TextChanged += (s, e) => { _kiwiShow = KainosKiwiList.Rows; kiwiSort(); kiwiListResized(); };
             _kiwiSearch.HandleCreated += (s, e) => SendMessage(_kiwiSearch.Handle, 0x1501, (IntPtr)1, "Search: place, call, antenna or address");     // EM_SETCUEBANNER
             _kiwiList = new KainosKiwiList(this);
-            foreach (Control c in new Control[] { _kiwiStatus, _kiwiButtons, _kiwiTune, _kiwiVolume, _kiwiTxHoldUpDown, _kiwiOutButton, _kiwiSearch, _kiwiList })
-                _kainosColumn.Viewport.Controls.Add(c);
-            int row = KainosUI.S(26), gap = KainosUI.S(6);
-            _kainosColumn.AddSection("kiwi", "KIWI", w => KainosUI.S(20) + gap + _kiwiButtons.PreferredHeight(w) + gap + (row + gap) * 5 + _kiwiList.PreferredHeight, r =>
-            {
-                int y = r.Top;
-                _kiwiStatus.SetBounds(r.Left, y, r.Width, KainosUI.S(20)); y += KainosUI.S(20) + gap;
-                int bh = _kiwiButtons.PreferredHeight(r.Width);
-                _kiwiButtons.SetBounds(r.Left, y, r.Width, bh); y += bh + gap;
-                _kiwiTune.SetBounds(r.Left, y, r.Width, row); y += row + gap;
-                _kiwiVolume.SetBounds(r.Left, y, r.Width, row); y += row + gap;
-                _kiwiTxHoldUpDown.SetBounds(r.Left, y, r.Width, row); y += row + gap;
-                _kiwiOutButton.SetBounds(r.Left, y, r.Width, row); y += row + gap;
-                _kiwiSearch.SetBounds(r.Left, y + (row - _kiwiSearch.PreferredHeight) / 2, r.Width, _kiwiSearch.PreferredHeight); y += row + gap;
-                _kiwiList.SetBounds(r.Left, y, r.Width, _kiwiList.PreferredHeight);
-            }, false);
             KiwiLoadSettings();
 
             _kiwiTimer = new System.Windows.Forms.Timer { Interval = 300 };
@@ -321,6 +341,7 @@ namespace Thetis
         private void kiwiListResized()
         {
             if (_kainosColumn != null) _kainosColumn.ArrangeSections();
+            kiwiWindowArrange();
             if (_kiwiList != null) _kiwiList.Invalidate();
         }
 
@@ -567,7 +588,8 @@ namespace Thetis
                 }
             }
             kiwiWfTick();
-            if (_kainosColumn == null || !_kainosColumn.IsOn("kiwi")) return;
+            if (_kiwiClassicItem != null) _kiwiClassicItem.Checked = KiwiWindowOpen || (_kiwi != null && _kiwi.Connected);
+            if ((_kainosColumn == null || !_kainosColumn.IsOn("kiwi")) && !KiwiWindowOpen) return;
             if (_kiwiAll.Count == 0 && !_kiwiLoading && _kiwiState.StartsWith("Pick")) kiwiRefresh();
             _kiwiStatus.Invalidate();
             _kiwiButtons.Invalidate();

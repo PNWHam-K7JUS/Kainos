@@ -100,6 +100,7 @@ namespace Thetis
             }
             kainosDockOn();             // stage 2: consoleKainosDock.cs
             kainosColumnOn();           // stage 3: consoleKainosColumn.cs
+            KiwiWindowClose();          // Classic's Kiwi window: its controls back to the KIWI tab
             kainosFlagOn();             // stage 4: consoleKainosFlag.cs
             kainosTermsPlace();         // the RTTY / CW terminal docks under the panadapter
             KainosPanColoursApply();    // the panadapter in Kainos colours: consoleKainosPanColours.cs

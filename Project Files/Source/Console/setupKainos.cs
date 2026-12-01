@@ -152,6 +152,40 @@ namespace Thetis
             chkKainosKeepVacOnOff.Location = new Point(chkRestoreVAC1DeviceDetailsFromTXProfile.Left, 292);
             tpTransmit.Controls.Add(chkKainosKeepVacOnOff);
             addRxFilterFollowsTxOption();
+            addSpaceHoldOption();
+        }
+
+        // GitHub #122: hold the spacebar to transmit (consoleKainosSpaceHold.cs). Under SpaceBar Control, with PTT/MOX
+        // only. Off by default.
+        private CheckBoxTS chkKainosSpaceHold;
+
+        private void addSpaceHoldOption()
+        {
+            GroupBoxTS grp = new GroupBoxTS { Name = "grpKainosSpaceHold", Text = "SpaceBar PTT", Location = new Point(525, 224), Size = new Size(168, 48) };
+            chkKainosSpaceHold = new CheckBoxTS
+            {
+                Name = "chkKainosSpaceHold",
+                Text = "Hold to talk",
+                Checked = false,
+                AutoSize = true,
+                Location = new Point(6, 20),
+                UseVisualStyleBackColor = true
+            };
+            toolTip1.SetToolTip(chkKainosSpaceHold, "With SpaceBar Control on PTT/MOX: hold the spacebar to transmit, let go to stop\r\n" +
+                "(instead of a tap to start and another to stop). The key's auto-repeat is ignored.\r\n" +
+                "For safety, TX also stops if Kainos loses the focus while you hold it.");
+            grp.Controls.Add(chkKainosSpaceHold);
+            tpKeyboard.Controls.Add(grp);
+            chkKainosSpaceHold.CheckedChanged += (s, e) => kainosSpaceHoldApply();
+            radSpaceBarPTT.CheckedChanged += (s, e) => kainosSpaceHoldApply();
+            kainosSpaceHoldApply();
+        }
+
+        private void kainosSpaceHoldApply()
+        {
+            if (chkKainosSpaceHold == null) return;
+            chkKainosSpaceHold.Enabled = radSpaceBarPTT.Checked;
+            if (console != null) console.KainosSpaceHold = chkKainosSpaceHold.Checked && radSpaceBarPTT.Checked;
         }
 
         // GitHub #119 (NI2M): choosing a TX profile sets RX1's filter to the profile's TX filter (Low / High), so

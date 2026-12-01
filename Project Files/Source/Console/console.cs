@@ -26972,6 +26972,7 @@ namespace Thetis
         }
         private void Console_KeyUp(object sender, System.Windows.Forms.KeyEventArgs e)
         {
+            if (e.KeyCode == Keys.Space && _kainosSpaceHeld) { kainosSpaceHoldRelease(); e.Handled = true; }      // Kainos: hold to talk
             if (!Common.ShiftKeyDown) Display.DisplayShiftKeyDown = false;
 
             ToggleFocusMasterTimer();
@@ -27382,6 +27383,7 @@ namespace Thetis
                             {
                                 if (spacebar_ptt)
                                 {
+                                    if (kainosSpaceHoldDown(e)) break;      // Kainos: hold to talk (consoleKainosSpaceHold.cs)
                                     _current_ptt_mode = PTTMode.SPACE;
                                     chkMOX.Checked = !chkMOX.Checked;
 
@@ -37437,16 +37439,12 @@ namespace Thetis
 
         private void btnMemoryQuickSave_Click(object sender, System.EventArgs e)
         {
-            txtMemoryQuick.Text = txtVFOAFreq.Text;
-            quick_save_mode = RX1DSPMode;
-            quick_save_filter = RX1Filter;
+            kainosQmbSave();        // Kainos: a bank of five (consoleKainosQmb.cs)
         }
 
         private void btnMemoryQuickRestore_Click(object sender, System.EventArgs e)
         {
-            RX1DSPMode = quick_save_mode;
-            VFOAFreq = freqFromString(txtMemoryQuick.Text);
-            RX1Filter = quick_save_filter;
+            kainosQmbRestore();
         }
 
         #endregion
@@ -47459,6 +47457,7 @@ namespace Thetis
         private void Console_Deactivate(object sender, EventArgs e)
         {
             Display.DisplayShiftKeyDown = false;
+            kainosSpaceHoldRelease();       // Kainos: hold-to-talk never outlives the focus
 
             ThetisFocusChangedHandlers?.Invoke(false);
         }
