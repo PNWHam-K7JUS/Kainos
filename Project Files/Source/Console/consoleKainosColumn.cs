@@ -1047,6 +1047,8 @@ namespace Thetis
         // the saved tab state's items ("meters", "-band"), so a section added later (a meter container's) starts on or off
         // as it was saved
         private string[] _stateItems = new string[0];
+        private readonly Dictionary<string, int> _addedAt = new Dictionary<string, int>();
+        private int _nextAdded;
         // tabs not here just now (a meter container not loaded yet, or one / the METERS meter placed on the screen or
         // popped out, GitHub #97): their saved state ("-ctr:x") and the tab they sat before, so they're saved, and come
         // back, in the same place
@@ -1151,7 +1153,10 @@ namespace Thetis
             bool on = _stateItems.Contains(key) || (!_stateItems.Contains("-" + key) && defaultOn);
             int ab = _absent.FindIndex(a => stateKey(a.Key) == key);
             if (ab >= 0) { on = !_absent[ab].Key.StartsWith("-"); _absent.RemoveAt(ab); }
-            _sections.Add(new Section { Key = key, Title = title, On = on, DefaultOn = defaultOn, Measure = measure, Arrange = arrange, Added = _sections.Count });
+            // a tab back after being away (a meter from the screen) keeps the number it was added with, for Reset the order
+            int added;
+            if (!_addedAt.TryGetValue(key, out added)) { added = _nextAdded++; _addedAt[key] = added; }
+            _sections.Add(new Section { Key = key, Title = title, On = on, DefaultOn = defaultOn, Measure = measure, Arrange = arrange, Added = added });
             applyOrder();
             Invalidate();
         }
