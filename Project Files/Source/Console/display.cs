@@ -3623,6 +3623,7 @@ namespace Thetis
                 {
                     // issue setting up dx
                     ShutdownDX2D();
+                    if (_kainosDxRecovering) { kainosDxLog("start-up failed", e); return; }    // Kainos: a restart after a lost device (GitHub #130) stays quiet
                     MessageBox.Show("Problem initialising DirectX !" + System.Environment.NewLine + System.Environment.NewLine + "[" + e.ToString() + "]", "Kainos DirectX", MessageBoxButtons.OK, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button1, Common.MB_TOPMOST);
                 }
             }
@@ -4311,6 +4312,7 @@ namespace Thetis
             catch (Exception e)
             {
                 ShutdownDX2D();
+                if (kainosDxRecover(e)) return;     // Kainos: build it again in a moment instead (GitHub #130, displayKainos.cs)
                 MessageBox.Show("Problem in DirectX Renderer !" + System.Environment.NewLine + System.Environment.NewLine + "[ " + e.ToString() + " ]", "Kainos DirectX", MessageBoxButtons.OK, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button1, Common.MB_TOPMOST);
             }
         }

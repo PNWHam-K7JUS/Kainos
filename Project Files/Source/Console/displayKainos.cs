@@ -441,5 +441,59 @@ namespace Thetis
             float x = (W - w) / 2, y = nVerticalShift + (H - h) / 2;
             _d2dRenderTarget.DrawBitmap(_kbLogo, new RawRectangleF(x, y, x + w, y + h), KainosBackdropLogo, BitmapInterpolationMode.Linear);
         }
+
+        // ---- DirectX: start the drawing again after the graphics device was lost (GitHub #130) ----
+        // Thetis shuts the DirectX display down for good when Present or EndDraw fails (the device was removed or
+        // reset: a driver update or crash, a monitor waking or moving between graphics cards, a touch screen on
+        // another adapter), so the panadapter and waterfall stay blank until a restart. Kainos builds it again from
+        // scratch instead, a couple of seconds later, up to 3 times a minute; only after that does Thetis's message show.
+        private static bool _kainosDxRecovering;
+        private static readonly Queue<DateTime> _kainosDxRecoveries = new Queue<DateTime>();
+        private const int KainosDxRecoveriesPerMinute = 3;
+
+        // the render loop's failure: true if a restart is on its way (nothing to show), false to report it as Thetis did
+        private static bool kainosDxRecover(Exception e)
+        {
+            try
+            {
+                if (console == null || console.IsDisposed || !console.IsHandleCreated) return false;
+                DateTime now = DateTime.Now;
+                lock (_kainosDxRecoveries)
+                {
+                    while (_kainosDxRecoveries.Count > 0 && (now - _kainosDxRecoveries.Peek()).TotalSeconds > 60) _kainosDxRecoveries.Dequeue();
+                    if (_kainosDxRecoveries.Count >= KainosDxRecoveriesPerMinute) { kainosDxLog("gave up (" + KainosDxRecoveriesPerMinute + " restarts in a minute)", e); return false; }
+                    _kainosDxRecoveries.Enqueue(now);
+                }
+                kainosDxLog("display lost, starting it again", e);
+                System.Threading.Tasks.Task.Delay(2000).ContinueWith(_ =>
+                {
+                    try
+                    {
+                        if (console == null || console.IsDisposed) return;
+                        console.BeginInvoke(new Action(() =>
+                        {
+                            _kainosDxRecovering = true;
+                            try { initDX2D(SharpDX.Direct3D.DriverType.Hardware, _display_adaptor); }
+                            finally { _kainosDxRecovering = false; }
+                            if (_bDX2Setup) kainosDxLog("display started again", null);
+                            else kainosDxLog("display could not be started again", null);
+                        }));
+                    }
+                    catch { }
+                });
+                return true;
+            }
+            catch { return false; }
+        }
+
+        private static void kainosDxLog(string what, Exception e)
+        {
+            try
+            {
+                System.IO.File.AppendAllText(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "OpenHPSDR", "Kainos-x64", "KainosErrors.txt"),
+                    DateTime.Now.ToString("u") + "  DirectX " + what + (e != null ? ": " + e.Message.Replace('\r', ' ').Replace('\n', ' ') : "") + Environment.NewLine);
+            }
+            catch { }
+        }
     }
 }

@@ -13,6 +13,8 @@ Newest first. Each version's section is written to be copied straight into a Git
 
 **Fixed**
 - **AM CARRIER's - / + moved it by 0.1 %** (GitHub #120, Misfit-138). The buttons and the wheel now move it by a whole 1 % (25.3 goes to 26 or 25), and the TX tab shows the decimal as Setup does, so the two read the same. Fine settings are still in Setup.
+- **The panadapter and waterfall stayed blank after a DirectX error** (GitHub #130, KE3CI). When the graphics device is lost (a driver reset, a monitor waking, a window or touch screen on another graphics adapter), Thetis shuts its DirectX display down for good, leaving only the VFO boxes until a restart. Kainos now starts it again by itself two seconds later, up to 3 times a minute, and writes each restart to KainosErrors.txt. The old message only shows if it keeps failing.
+- Technical: `Display.kainosDxRecover` (displayKainos.cs), from RenderDX2D's catch after ShutdownDX2D: `initDX2D` again on the UI thread via `console.BeginInvoke`; `_kainosDxRecovering` keeps initDX2D's own failure message quiet during it.
 - Technical: `KainosUpDown.Step` (0 = the target's Increment) snaps to whole steps; the value is drawn with the target's `DecimalPlaces`; `KainosUpDown.RightClicked`; `Setup.ShowAmCarrier` selects every tab page above `udTXAMCarrierLevel`.
 
 ### Kainos 1.0.18
