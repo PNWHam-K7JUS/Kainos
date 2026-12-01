@@ -540,7 +540,7 @@ namespace Thetis
         {
             if (_kainosColumn == null || !_kainosColumn.Visible || WindowState == FormWindowState.Minimized) return;
             if ((DateTime.Now - _kainosStandInsBack).TotalMilliseconds < 1500) return;
-            foreach (Control c in kainosModePanels.Concat(new Control[] { grpVFOBetween, _kainosMeter }))
+            foreach (Control c in kainosModePanels.Concat(new Control[] { grpVFOBetween, kainosMeterFree ? null : _kainosMeter }))
             {
                 if (c == null || !c.Visible || c.Left < -10000 || c.Width <= 0 || c.Height <= 0 || !c.IsHandleCreated) continue;
                 // the middle of the part that shows: a panel cut at the column's edge (kainosClip) may not show its own middle
@@ -860,10 +860,10 @@ namespace Thetis
             {
                 _kainosMeter = uc;
                 kainosHookMeterMenu(uc);
-                uc.LocationChanged += (s, e) => { if (_kainosLayout && !_kainosPlacing) positionKainosColumn(); };
-                uc.SizeChanged += (s, e) => { if (_kainosLayout && !_kainosPlacing) positionKainosColumn(); };
+                uc.LocationChanged += (s, e) => { if (_kainosLayout && !_kainosPlacing && !kainosMeterFree) positionKainosColumn(); };
+                uc.SizeChanged += (s, e) => { if (_kainosLayout && !_kainosPlacing && !kainosMeterFree) positionKainosColumn(); };
             }
-            kainosMeterEnable(_kainosColumn.IsOn("meters"));
+            kainosMeterEnable(kainosMeterFree || _kainosColumn.IsOn("meters"));      // out of the column (#97): always on
             positionKainosDock();       // and the column
         }
 

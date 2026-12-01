@@ -129,7 +129,7 @@ namespace Thetis
         // the Thetis panels the column lays over itself (they go into the edge window with it)
         private IEnumerable<Control> kainosPinned
         {
-            get { return kainosModePanels.Concat(new Control[] { grpVFOBetween, _kainosMeter }); }
+            get { return kainosModePanels.Concat(new Control[] { grpVFOBetween, kainosMeterFree ? null : _kainosMeter }); }     // a meter on the screen stays there (#97)
         }
 
         // ---- the edge windows ----

@@ -259,6 +259,11 @@ namespace Thetis
             _kainosMeterMenu.Items.Add(new ToolStripMenuItem("Get the FTDX-5000 meter skin (OE3IDE)...", null,
                 (s, e) => kainosOfferFtdx(false)) { ForeColor = KainosUI.Text });
             _kainosMeterMenu.Items.Add(new ToolStripSeparator());
+            // GitHub #97: out of the column and back (consoleKainosFreeMeters.cs)
+            bool free = kainosMeterFree;
+            _kainosMeterMenu.Items.Add(new ToolStripMenuItem(free ? "Back into the Kainos column" : "Place it on the screen (out of the column)", null,
+                (s, e) => kainosSetMeterFree(!free)) { ForeColor = KainosUI.Text });
+            if (free) return;
             _kainosMeterMenu.Items.Add(new ToolStripMenuItem("Hide meters", null, (s, e) =>
             {
                 _kainosColumn.TabState = string.Join(",", (_kainosColumn.TabState + ",-meters").Split(',').Where(x => x != "meters"));

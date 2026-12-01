@@ -84,10 +84,69 @@ namespace Thetis
             }
         }
 
+        // ---- the METERS tab's own meter (the big one) ----
+        // Out of the column it has a title bar to drag it by (in the column it has none), no METERS tab, and its own
+        // right-click menu (meter type, the FTDX-5000 skin) with "Back into the Kainos column". "meters" in the list.
+        private const string KainosFreeMainKey = "meters";
+        private bool kainosMeterFree { get { return _kainosFreeIds.Contains(KainosFreeMainKey); } }
+
+        internal void kainosSetMeterFree(bool free)
+        {
+            if (free == kainosMeterFree) return;
+            if (free)
+            {
+                _kainosFreeIds.Add(KainosFreeMainKey);
+                ucMeter m = _kainosMeter;
+                if (m != null && !m.IsDisposed)
+                {
+                    if (m.Parent != this) Controls.Add(m);      // out of the compact view's edge window
+                    Point at = m.Location;
+                    if (at.X < 0 || at.Y < 0 || at.X > ClientSize.Width - KainosUI.S(40) || at.Y > ClientSize.Height - KainosUI.S(40))
+                        at = new Point(panelDisplay.Left + KainosUI.S(40), panelDisplay.Top + KainosUI.S(40));
+                    kainosClip(m, Rectangle.Empty);
+                    m.DockedLocation = at;
+                    m.DockedSize = m.Size;
+                    m.Delta = new Point(HDelta, VDelta);
+                    m.RestoreLocation();
+                }
+            }
+            else _kainosFreeIds.Remove(KainosFreeMainKey);
+            kainosMeterFreeSync();
+            KainosRaiseSettingsChanged();
+            positionKainosColumn();
+            if (!free && _kainosColumn != null) { _kainosColumn.SetOn("meters", true); positionKainosColumn(); }
+        }
+
+        // the METERS tab there or not, and the meter's title bar, as kainosMeterFree says; true if anything changed
+        private bool kainosMeterFreeSync()
+        {
+            if (_kainosColumn == null) return false;
+            bool free = kainosMeterFree, changed = false;
+            if (free && _kainosColumn.HasSection("meters")) { _kainosColumn.RemoveSection("meters"); changed = true; }
+            else if (!free && !_kainosColumn.HasSection("meters")) { _kainosColumn.AddSection("meters", "METERS", kainosMetersMeasure, kainosMetersArrange); changed = true; }
+            ucMeter m = _kainosMeter;
+            if (m != null && !m.IsDisposed && !string.IsNullOrEmpty(KainosMeterId))
+            {
+                if (m.NoControls == free) { MeterManager.NoTitle(KainosMeterId, !free); changed = true; }
+                if (_kainosMeterMenu != null) kainosFreeMenuSet(m, _kainosMeterMenu, null);       // its title bar too
+                if (free)
+                {
+                    kainosMeterEnable(true);
+                    if (m.Parent != this) Controls.Add(m);
+                    kainosClip(m, Rectangle.Empty);
+                    if (m.Left < -10000) m.RestoreLocation();
+                    if (m.MeterEnabled && !m.HiddenByMacro && !m.Visible) m.Visible = true;
+                    if (m.Visible) m.BringToFront();
+                }
+            }
+            return changed;
+        }
+
         // after each layout: the free containers on top of the panadapter, unclipped, with their right-click menu
         private void kainosFreeMetersFront()
         {
             if (_kainosColumn != null && _kainosColumn.TabMenuExtra == null) _kainosColumn.TabMenuExtra = kainosContainerTabMenu;
+            if (kainosMeterFreeSync()) BeginInvoke(new Action(positionKainosColumn));
             Dictionary<string, ucMeter> all = MeterManager.MeterContainers;
             if (all == null || _kainosFreeIds.Count == 0) return;
             foreach (string id in _kainosFreeIds)
@@ -133,6 +192,16 @@ namespace Thetis
         // the column's tab menu, for a container's tab
         private void kainosContainerTabMenu(string key, ContextMenuStrip menu)
         {
+            if (key == "meters" && _kainosMeter != null)
+            {
+                menu.Items.Add(new ToolStripSeparator());
+                ToolStripMenuItem big = new ToolStripMenuItem("Place it on the screen (out of the column)") { ForeColor = KainosUI.Text };
+                big.ToolTipText = "Leaves the meter on the console over the panadapter: drag it by its title bar (point at its\r\n" +
+                    "top edge) and size it by its bottom-right corner. Right-click it to put it back in the column.";
+                big.Click += (o, a) => kainosSetMeterFree(true);
+                menu.Items.Add(big);
+                return;
+            }
             if (key == null || !key.StartsWith(KainosColumn.ContainerKeyPrefix)) return;
             string id = key.Substring(KainosColumn.ContainerKeyPrefix.Length);
             Dictionary<string, ucMeter> all = MeterManager.MeterContainers;
