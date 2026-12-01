@@ -3140,6 +3140,19 @@ namespace Thetis
         // disabled container that's set to show on TX / RX, which brought the METERS tab's meter up at the top left
         // on every key-down; it leaves these alone.
         private static readonly HashSet<string> _kainosHeldOff = new HashSet<string>();
+
+        // Kainos (GitHub #97): a container in its own window back onto the console, as its dock button does
+        public static void KainosDock(string sId)
+        {
+            if (string.IsNullOrEmpty(sId) || _lstUCMeters == null || _lstMeterDisplayForms == null) return;
+            lock (_metersLock)
+            {
+                if (!_lstUCMeters.ContainsKey(sId) || !_lstMeterDisplayForms.ContainsKey(sId)) return;
+                ucMeter uc = _lstUCMeters[sId];
+                if (uc.Floating) returnMeterFromFloating(uc, _lstMeterDisplayForms[sId]);
+            }
+        }
+
         public static void KainosHoldOff(string sId, bool off)
         {
             if (string.IsNullOrEmpty(sId)) return;

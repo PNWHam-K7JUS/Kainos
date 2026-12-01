@@ -73,6 +73,7 @@ namespace Thetis
             else
             {
                 if (!_kainosFreeIds.Remove(m.ID)) return;
+                if (m.Floating) MeterManager.KainosDock(m.ID);     // popped out into its own window: onto the console first
                 if (_kainosFreeMenu != null) kainosFreeMenuSet(m, null, _kainosFreeMenu);
             }
             KainosRaiseSettingsChanged();
@@ -97,7 +98,7 @@ namespace Thetis
             {
                 _kainosFreeIds.Add(KainosFreeMainKey);
                 ucMeter m = _kainosMeter;
-                if (m != null && !m.IsDisposed)
+                if (m != null && !m.IsDisposed && !m.Floating)
                 {
                     if (m.Parent != this) Controls.Add(m);      // out of the compact view's edge window
                     Point at = m.Location;
@@ -110,7 +111,12 @@ namespace Thetis
                     m.RestoreLocation();
                 }
             }
-            else _kainosFreeIds.Remove(KainosFreeMainKey);
+            else
+            {
+                _kainosFreeIds.Remove(KainosFreeMainKey);
+                // popped out into its own window (its title bar's float button): onto the console first
+                if (_kainosMeter != null && _kainosMeter.Floating) MeterManager.KainosDock(KainosMeterId);
+            }
             kainosMeterFreeSync();
             KainosRaiseSettingsChanged();
             positionKainosColumn();
@@ -129,7 +135,9 @@ namespace Thetis
             {
                 if (m.NoControls == free) { MeterManager.NoTitle(KainosMeterId, !free); changed = true; }
                 if (_kainosMeterMenu != null) kainosFreeMenuSet(m, _kainosMeterMenu, null);       // its title bar too
-                if (free)
+                // popped out into its own window with the title bar's float button: Thetis's window has it now (taking it
+                // back onto the console left that window empty and black); its dock button brings it back on the screen
+                if (free && !m.Floating)
                 {
                     kainosMeterEnable(true);
                     if (m.Parent != this) Controls.Add(m);
