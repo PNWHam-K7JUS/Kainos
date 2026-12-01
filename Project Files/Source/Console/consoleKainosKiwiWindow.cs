@@ -99,7 +99,7 @@ namespace Thetis
             finally { _kiwiWindowArranging = false; }
         }
 
-        // Classic's menu bar: Kiwi (ticked while the window is open or a Kiwi is playing)
+        // Classic's menu bar: Kiwi ("Kiwi ●" while a Kiwi is playing: kiwiTick)
         private void kiwiClassicItemCreate()
         {
             if (_kiwiClassicItem != null) return;

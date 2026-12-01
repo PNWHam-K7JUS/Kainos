@@ -588,7 +588,12 @@ namespace Thetis
                 }
             }
             kiwiWfTick();
-            if (_kiwiClassicItem != null) _kiwiClassicItem.Checked = KiwiWindowOpen || (_kiwi != null && _kiwi.Connected);
+            if (_kiwiClassicItem != null)
+            {
+                // a menu bar item's tick isn't drawn: a dot while a Kiwi plays (the window may be closed)
+                string t = _kiwi != null && _kiwi.Connected ? "Kiwi ●" : "Kiwi";
+                if (_kiwiClassicItem.Text != t) _kiwiClassicItem.Text = t;
+            }
             if ((_kainosColumn == null || !_kainosColumn.IsOn("kiwi")) && !KiwiWindowOpen) return;
             if (_kiwiAll.Count == 0 && !_kiwiLoading && _kiwiState.StartsWith("Pick")) kiwiRefresh();
             _kiwiStatus.Invalidate();
