@@ -148,7 +148,15 @@ namespace Kainos.Modules
             Form owner = FindForm();
             bool show = owner != null && IsHandleCreated && owner.IsHandleCreated && IsWindowVisible(Handle) && !IsIconic(owner.Handle) && Width > 0 && Height > 0;
             if (!show) { hideWindow(); return; }
-            if (_window.Owner != owner) _window.Owner = owner;
+            if (_window.Owner != owner)
+            {
+                // let go of the old owner first: WinForms refuses to make the window's owner a form already further up
+                // its owner chain ("circular control reference"), which is just what happens when a pane moves from a
+                // popped-out window (owned by Kainos) back into Kainos's own column, e.g. Classic -> Kainos layout. It
+                // threw on every 100 ms tick until Kainos closed.
+                try { _window.Owner = null; _window.Owner = owner; }
+                catch (ArgumentException) { hideWindow(); return; }
+            }
 
             // the part of the placeholder its ancestors show (Kainos's own, unscaled, coordinates)
             Rectangle me = RectangleToScreen(ClientRectangle), shown = me;
