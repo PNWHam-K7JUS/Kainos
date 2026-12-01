@@ -376,7 +376,7 @@ namespace Thetis
 
                 int width = KainosUI.S(312);
                 int x = ClientSize.Width - width - 4;
-                int top = menuStrip1.Bottom + 4;
+                int top = kainosMenuBottom + 4;
                 int bottom = (statusStripMain.Visible ? statusStripMain.Top : ClientSize.Height) - 4;
                 int mid = (top + bottom) / 2;
                 kainosHideThetisMeters();
@@ -399,6 +399,7 @@ namespace Thetis
             finally
             {
                 _kainosPlacing = false;
+                if (_kainosLayout && _kainosPartsOn) kainosFreeMetersFront();      // consoleKainosFreeMeters.cs
             }
         }
 
@@ -420,7 +421,7 @@ namespace Thetis
             }
             int w = Math.Max(200, right - panelDisplay.Left);
             if (panelDisplay.Width != w) panelDisplay.Width = w;
-            int top = menuStrip1.Bottom + 4;
+            int top = kainosMenuBottom + 4;
             int bottom = kainosDisplayBottom();
             int term = kainosTermDockHeight;
             if (term > 0 && bottom - term - KainosTermGap - top > 160) bottom -= term + KainosTermGap;      // the RTTY / CW / module terminal under it (consoleKainosTerminal.cs)
@@ -883,7 +884,7 @@ namespace Thetis
         // a docked container of the user's (not the METERS tab's own)
         private bool kainosIsUserContainer(ucMeter m)
         {
-            return m != null && !m.IsDisposed && m != _kainosMeter && m.ID != KainosMeterId && !m.Floating && m.Parent == this;
+            return m != null && !m.IsDisposed && m != _kainosMeter && m.ID != KainosMeterId && !m.Floating && m.Parent == this && !kainosIsFree(m);
         }
 
         // a tab for each docked container, and none for one deleted or floated since
@@ -911,7 +912,7 @@ namespace Thetis
                 if (_kainosHookedMeters.Add(m))
                 {
                     // shown / hidden on RX / TX, moved back to its docked place by Thetis, or resized: lay out again
-                    EventHandler again = (s, e) => { if (_kainosLayout && !_kainosPlacing) positionKainosColumn(); };
+                    EventHandler again = (s, e) => { if (_kainosLayout && !_kainosPlacing && !kainosIsFree(s as ucMeter)) positionKainosColumn(); };
                     m.VisibleChanged += again;
                     m.LocationChanged += again;
                     m.SizeChanged += again;
@@ -958,6 +959,7 @@ namespace Thetis
             foreach (ucMeter m in Controls.OfType<ucMeter>().ToList())
             {
                 if (m == _kainosMeter || m.ID == KainosMeterId || m.Floating || !m.Visible) continue;
+                if (kainosIsFree(m)) continue;                     // placed on the screen by the user (GitHub #97)
                 if (kainosContainerInColumn(m)) continue;          // placed by its tab
                 m.Visible = false;
                 if (!_kainosHiddenMeters.Contains(m)) _kainosHiddenMeters.Add(m);
@@ -1050,6 +1052,7 @@ namespace Thetis
         private Point _pressAt;
         private int _dropAt = -1;
         public event EventHandler TabsChanged;
+        public Action<string, ContextMenuStrip> TabMenuExtra;       // the console's own items for a tab (a meter container's)
         // the tabs on one row: as many as fit, in their order, then a chip saying how many more ("+4"); clicking it, or
         // the chevron chip after the last tab when they're all showing, switches. Saved with the tab state.
         private bool _oneRow;
@@ -1545,6 +1548,7 @@ namespace Thetis
             ToolStripMenuItem one = new ToolStripMenuItem("Tabs on one row") { Checked = _oneRow, ForeColor = KainosUI.Text };
             one.Click += (o, a) => TabsOnOneRow = !_oneRow;
             menu.Items.Add(one);
+            TabMenuExtra?.Invoke(s.Key, menu);
             menu.Closed += (o, a) => BeginInvoke(new Action(menu.Dispose));
             menu.Show(this, at);
         }

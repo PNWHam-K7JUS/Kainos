@@ -111,10 +111,17 @@ namespace Thetis
             comboKainosWheel.SelectedIndexChanged += (s, e) => { if (!initializing) applyKainosUI(); };
             grp.Controls.Add(avLabel("Mouse wheel", 14, 57));
             grp.Controls.Add(comboKainosWheel);
+            // GitHub #47 (N2FI): the menu bar out of the way until it's wanted (consoleKainosMenuHide.cs)
+            chkKainosMenuAutoHide = new CheckBoxTS { Name = "chkKainosMenuAutoHide", Text = "Hide the menu bar until the pointer is at the top (Kainos layout)", Location = new Point(14, 82), AutoSize = true, Checked = false };
+            toolTip1.SetToolTip(chkKainosMenuAutoHide, "In Kainos layout the menu bar is hidden and the panadapter takes its place.\r\n" +
+                "Point at the top edge of the console (or hold Alt) and it slides in over the panadapter; it goes again\r\n" +
+                "when the pointer leaves it. Classic keeps its menu bar.");
+            chkKainosMenuAutoHide.CheckedChanged += (s, e) => { if (!initializing) applyKainosUI(); };
+            grp.Controls.Add(chkKainosMenuAutoHide);
             LabelTS note = avLabel("Kainos: the Kainos colours, with the left-hand column of buttons, the right-hand column of " +
-                "tabs, the slice flags and the bar under the panadapter. Classic: Thetis's console exactly as your skin draws it.", 14, 88);
+                "tabs, the slice flags and the bar under the panadapter. Classic: Thetis's console exactly as your skin draws it.", 14, 106);
             note.AutoSize = false;
-            note.Size = new Size(404, 56);
+            note.Size = new Size(404, 40);
             grp.Controls.Add(note);
             tpAppearanceKainos.Controls.Add(grp);
 
@@ -146,6 +153,8 @@ namespace Thetis
             tpAppearanceKainos.Controls.Add(txtKainosPanMine);
             txtKainosQmb = new TextBoxTS { Name = "txtKainosQmb", Visible = false, Text = "" };     // quick memory bank (D#123)
             tpAppearanceKainos.Controls.Add(txtKainosQmb);
+            txtKainosFreeMeters = new TextBoxTS { Name = "txtKainosFreeMeters", Visible = false, Text = "" };     // meter containers out of the column (#97)
+            tpAppearanceKainos.Controls.Add(txtKainosFreeMeters);
             kainosHookPanColourChanges();
             grpPan.Controls.Add(chkKainosPanColours);
             grpPan.Controls.Add(chkKainosBackdrop);
@@ -213,7 +222,8 @@ namespace Thetis
         // one the user changes there is theirs from then on (GitHub #112). Only while Setup is open and not loading, as
         // the buttons also say Changed when the saved colours are put into them.
         private TextBoxTS txtKainosPanMine;
-        private TextBoxTS txtKainosQmb;
+        private TextBoxTS txtKainosQmb, txtKainosFreeMeters;
+        private CheckBoxTS chkKainosMenuAutoHide;
 
         private void kainosHookPanColourChanges()
         {
@@ -280,6 +290,7 @@ namespace Thetis
                     txtKainosNnr.Text = console.KainosNnrSettings;
                     txtKainosPanMine.Text = console.KainosPanColoursMine;
                     txtKainosQmb.Text = console.KainosQmbSettings;
+                    txtKainosFreeMeters.Text = console.KainosFreeMeters;
                 };
             }
             _kainosApplyingUI = true;
@@ -298,6 +309,7 @@ namespace Thetis
                 console.KainosNnrLoad();
                 console.KainosQmbSettings = txtKainosQmb.Text;
                 console.KainosQmbLoad();
+                console.KainosFreeMeters = txtKainosFreeMeters.Text;
                 console.KainosCwSettings = txtKainosCw.Text;
                 console.CwLoadSettings();
                 console.KainosRttyMacros = txtKainosRttyMacros.Text;
@@ -332,6 +344,7 @@ namespace Thetis
             Display.KainosBackdropLogo = new[] { 0f, 0.06f, 0.12f, 0.20f }[Math.Max(0, comboKainosBackdropLogo.SelectedIndex)];
             comboKainosBackdropLogo.Enabled = chkKainosBackdrop.Checked;
             console.KainosPanColours = chkKainosPanColours.Checked;
+            console.KainosMenuAutoHide = chkKainosMenuAutoHide.Checked;
             applyKainosCiv();               // setupKainosCiv.cs: the amplifier link, from the saved settings
             applyKainosModules();           // setupKainosModules.cs: the installed modules (they start once the console is shown)
             kainosLicenceToCombos();        // setupKainosWizard.cs: the band plan lists from the saved licence, and the band plan to the console

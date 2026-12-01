@@ -109,6 +109,7 @@ namespace Thetis
             kainosMenusOn();
             kainosCompactMenuText();    // Collapse is Kainos's compact view here: consoleKainosCompact.cs
             kainosAudioMenuOn(true);    // one Audio menu: consoleKainosAudioMenu.cs
+            kainosMenuHideApply();      // the menu bar auto-hidden (#47): consoleKainosMenuHide.cs
             if (!_kpcShownHooked)
             {
                 // Setup's start-up applies the user's display colours too; put Kainos's back once the console is up
@@ -127,6 +128,7 @@ namespace Thetis
             SetKainosCompact(false);
             kainosCompactMenuText();
             kainosAudioMenuOn(false);
+            kainosMenuHideApply();
             kainosPanColoursOff();
             kainosMenusOff();
             kainosSlidersOff();

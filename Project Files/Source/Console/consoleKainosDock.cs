@@ -141,7 +141,7 @@ namespace Thetis
                 int left = panelPower.Left;
                 int width = KainosUI.S(80);
                 // from the menu down (the VFO boxes' row is gone), clear of anything still in the way
-                int top = menuStrip1.Bottom + 4;
+                int top = kainosMenuBottom + 4;
                 int bottom = (statusStripMain.Visible ? statusStripMain.Top : ClientSize.Height) - 4;
                 int mid = (top + bottom) / 2;
                 foreach (Control c in Controls)

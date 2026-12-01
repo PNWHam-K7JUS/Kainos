@@ -191,7 +191,7 @@ namespace Thetis
         {
             get
             {
-                int room = kainosDisplayBottom() - (menuStrip1.Bottom + 4) - KainosTermGap - 164;
+                int room = kainosDisplayBottom() - (kainosMenuBottom + 4) - KainosTermGap - 164;
                 return Math.Max(KainosTermMinHeight, (int)(room / KainosUI.Scale));
             }
         }

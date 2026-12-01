@@ -200,7 +200,7 @@ namespace Thetis
         private void kainosCompactPlace()
         {
             int strip = KainosUI.S(6);
-            int top = menuStrip1.Bottom + 4;
+            int top = kainosMenuBottom + 4;
             int bottom = (statusStripMain.Visible ? statusStripMain.Top : ClientSize.Height) - 2;
             int w = ClientSize.Width;
             int areaBottom = bottom - 2;
@@ -216,7 +216,7 @@ namespace Thetis
         {
             if (_kainosEdgeLeft == null || !_kainosCompactOn) return;
             int strip = KainosUI.S(6);
-            int top = menuStrip1.Bottom + 4;
+            int top = kainosMenuBottom + 4;
             int bottom = (statusStripMain.Visible ? statusStripMain.Top : ClientSize.Height) - 4;
             int h = Math.Max(120, bottom - top);
             int dockW = KainosUI.S(80), colW = KainosUI.S(312);
