@@ -6,7 +6,7 @@ This file records what Kainos changes compared with Thetis, and why, so that fut
 
 Newest first. Each version's section is written to be copied straight into a GitHub release or post. Full notes for each release are in `Documentation/ReleaseNotes/`.
 
-### Kainos 1.0.19 (not yet released)
+### Kainos 1.0.19
 
 **New**
 - **Right-click AM CARRIER to open its Setup page** (GitHub #124, Misfit-138). On the TX tab, a right-click on AM CARRIER opens Setup > Transmit with the carrier level box selected.
