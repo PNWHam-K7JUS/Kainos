@@ -3293,6 +3293,18 @@ namespace Thetis
                     _d2dFactory = null;
                     _factory1 = null;
 
+                    // Kainos (GitHub #136): D3D11 destroys a released swap chain only at the next flush, and while it
+                    // lives the window can't have another (a restart got E_ACCESSDENIED). Flush now it's released.
+                    try
+                    {
+                        if (_device != null && _device.ImmediateContext != null)
+                        {
+                            _device.ImmediateContext.ClearState();
+                            _device.ImmediateContext.Flush();
+                        }
+                    }
+                    catch { }
+
                     if (_device != null && _device.ImmediateContext != null)
                     {
                         SharpDX.Direct3D11.DeviceContext dc = _device.ImmediateContext;

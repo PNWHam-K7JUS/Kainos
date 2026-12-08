@@ -465,25 +465,97 @@ namespace Thetis
                     _kainosDxRecoveries.Enqueue(now);
                 }
                 kainosDxLog("display lost, starting it again", e);
-                System.Threading.Tasks.Task.Delay(2000).ContinueWith(_ =>
-                {
-                    try
-                    {
-                        if (console == null || console.IsDisposed) return;
-                        console.BeginInvoke(new Action(() =>
-                        {
-                            _kainosDxRecovering = true;
-                            try { initDX2D(SharpDX.Direct3D.DriverType.Hardware, _display_adaptor); }
-                            finally { _kainosDxRecovering = false; }
-                            if (_bDX2Setup) kainosDxLog("display started again", null);
-                            else kainosDxLog("display could not be started again", null);
-                        }));
-                    }
-                    catch { }
-                });
+                kainosDxTry(1, 2000);
                 return true;
             }
             catch { return false; }
+        }
+
+        // GitHub #136: the first restart, 2 s after the loss, could be refused with E_ACCESSDENIED: the lost swap chain
+        // still belonged to the panadapter's window, and a window has only one. So a refused restart is tried again on
+        // a fresh window (its handle made again: the old swap chain stays with the old one), then once more, 10 s on.
+        private const int KainosDxTries = 3;
+
+        private static void kainosDxTry(int attempt, int delayMs)
+        {
+            System.Threading.Tasks.Task.Delay(delayMs).ContinueWith(_ =>
+            {
+                try
+                {
+                    if (console == null || console.IsDisposed) return;
+                    console.BeginInvoke(new Action(() => kainosDxStart(attempt)));
+                }
+                catch { }
+            });
+        }
+
+        private static void kainosDxStart(int attempt)
+        {
+            if (_bDX2Setup) return;     // started meanwhile (a layout change or a Setup change starts it too)
+            // anything released but not yet freed (COM objects left to the garbage collector) goes now
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            if (attempt >= 2) kainosDxFreshWindow();
+            _kainosDxRecovering = true;
+            try { if (!kainosDxTestFail(attempt)) initDX2D(SharpDX.Direct3D.DriverType.Hardware, _display_adaptor); }
+            finally { _kainosDxRecovering = false; }
+            if (_bDX2Setup) { kainosDxLog("display started again" + (attempt > 1 ? " (try " + attempt + ")" : ""), null); return; }
+            if (attempt < KainosDxTries)
+            {
+                kainosDxLog("display not started on try " + attempt + ", trying again" + (attempt == 1 ? " on a fresh window" : " in 10 s"), null);
+                kainosDxTry(attempt + 1, attempt == 1 ? 500 : 10000);
+                return;
+            }
+            kainosDxLog("display could not be started again", null);
+            try
+            {
+                System.Windows.Forms.MessageBox.Show("The panadapter's DirectX drawing stopped (the graphics device was lost) and couldn't be started again." +
+                    Environment.NewLine + Environment.NewLine + "Restart Kainos to have it back. KainosErrors.txt has the details.",
+                    "Kainos DirectX", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Exclamation, System.Windows.Forms.MessageBoxDefaultButton.Button1, Common.MB_TOPMOST);
+            }
+            catch { }
+        }
+
+        // the panadapter's window made again (same control, new handle), so no old swap chain is tied to it
+        private static void kainosDxFreshWindow()
+        {
+            try
+            {
+                System.Windows.Forms.Control t = displayTarget;
+                if (t == null || t.IsDisposed || !t.IsHandleCreated) return;
+                typeof(System.Windows.Forms.Control).GetMethod("RecreateHandle", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.Invoke(t, null);
+            }
+            catch (Exception ex) { kainosDxLog("fresh window failed", ex); }
+        }
+
+        // testing only (KAINOS_DX_TEST in the environment): Ctrl+Alt+Shift+F12 on the console drops the display as a lost
+        // device does; KAINOS_DX_TEST=2 also makes the first try fail, to go through the fresh window
+        internal static readonly string KainosDxTest = Environment.GetEnvironmentVariable("KAINOS_DX_TEST");
+
+        internal static void KainosDxTestLose()
+        {
+            if (string.IsNullOrEmpty(KainosDxTest)) return;
+            if (!_bDX2Setup) { kainosDxLog("test: DirectX not running", null); return; }
+            ShutdownDX2D();
+            if (!kainosDxRecover(new Exception("test: KAINOS_DX_TEST"))) kainosDxLog("test: no restart", null);
+        }
+
+        // KAINOS_DX_TEST with 'auto' in it: a loss 25 s after start-up and another 30 s later, with no key to press
+        internal static void KainosDxTestArm()
+        {
+            if (KainosDxTest == null || !KainosDxTest.Contains("auto")) return;
+            kainosDxLog("test: armed (" + KainosDxTest + ")", null);
+            foreach (int ms in new[] { 25000, 55000 })
+                System.Threading.Tasks.Task.Delay(ms).ContinueWith(_ =>
+                {
+                    try { if (console != null && !console.IsDisposed) console.BeginInvoke(new Action(KainosDxTestLose)); } catch { }
+                });
+        }
+
+        private static bool kainosDxTestFail(int attempt)
+        {
+            if (KainosDxTest != null && KainosDxTest.StartsWith("2") && attempt == 1) { kainosDxLog("test: try 1 refused", null); return true; }
+            return false;
         }
 
         private static void kainosDxLog(string what, Exception e)

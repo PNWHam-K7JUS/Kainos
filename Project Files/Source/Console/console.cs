@@ -27000,6 +27000,8 @@ namespace Thetis
         private void Console_KeyDown(object sender, System.Windows.Forms.KeyEventArgs e)
         {
             if (Common.ShiftKeyDown) Display.DisplayShiftKeyDown = true;
+            // Kainos: testing the DirectX restart (GitHub #136), only with KAINOS_DX_TEST set (displayKainos.cs)
+            if (Display.KainosDxTest != null && e.KeyCode == Keys.F12 && e.Control && e.Alt && e.Shift) { Display.KainosDxTestLose(); e.Handled = true; return; }
             if (KainosTypingInOwnBox) return;       // Kainos: typing in a Kainos text box (consoleKainosSupport.cs)
             if (KainosTerminalKey(e)) { e.Handled = true; e.SuppressKeyPress = true; return; }  // Kainos: the CW / RTTY macros (consoleKainosTerminal.cs)
             if (KainosModuleKey(e)) { e.Handled = true; e.SuppressKeyPress = true; return; }    // Kainos: a module's F-keys (a voice keyer)
