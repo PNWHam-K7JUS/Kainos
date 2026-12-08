@@ -100,12 +100,14 @@ namespace Thetis
         }
     }
 
-    // A newer Kainos is out: its version, its release notes, and Download / Later / Skip this version
+    // A newer Kainos is out: its version, its release notes, and Update now (a small update: KainosDeltaUpdate.cs)
+    // or Download (the installer) / Later / Skip this version
     internal class KainosUpdateNotice : Form
     {
         public bool Skip { get; private set; }
+        public bool UpdateNow { get; private set; }
 
-        public KainosUpdateNotice(string version, string name, string notes, string url)
+        public KainosUpdateNotice(string version, string name, string notes, string url, KainosDeltaPlan plan = null)
         {
             Text = "Kainos update";
             FormBorderStyle = FormBorderStyle.Sizable;
@@ -135,9 +137,23 @@ namespace Thetis
             skip.Click += (s, e) => { Skip = true; Close(); };
             KainosWizardButton later = new KainosWizardButton("Later") { Location = new Point(340, 428), Size = new Size(100, 32), Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
             later.Click += (s, e) => Close();
-            KainosWizardButton get = new KainosWizardButton("Download") { Location = new Point(450, 428), Size = new Size(130, 32), Accent = true, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            bool small = plan != null && plan.Ok;
+            KainosWizardButton get = new KainosWizardButton(small ? "Full installer" : "Download") { Location = new Point(450, 428), Size = new Size(130, 32), Accent = !small, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
             get.Click += (s, e) => { try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { } Close(); };
             Controls.AddRange(new Control[] { skip, later, get });
+            if (small)
+            {
+                // the small update is the main button; the installer stays beside it
+                later.Location = new Point(180, 428);
+                get.Location = new Point(290, 428);
+                KainosWizardButton now = new KainosWizardButton("Update now (" + KainosDeltaUpdate.Size(plan.DownloadBytes) + ")") { Location = new Point(430, 428), Size = new Size(150, 32), Accent = true, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+                now.Click += (s, e) => { UpdateNow = true; Close(); };
+                Controls.Add(now);
+                t.Size = new Size(560, 320);
+                Controls.Add(new Label { Text = "Update now downloads only the " + plan.Files.Count + " changed file" + (plan.Files.Count == 1 ? "" : "s") + " (" + KainosDeltaUpdate.Size(plan.DownloadBytes) +
+                                                ", the full installer is " + KainosDeltaUpdate.Size(plan.FullBytes) + ").",
+                                         Location = new Point(20, 400), Size = new Size(560, 22), ForeColor = KainosWindowTheme.TextMid, Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right });
+            }
         }
     }
 }

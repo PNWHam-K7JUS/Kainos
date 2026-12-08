@@ -134,7 +134,7 @@ namespace Thetis
                 string json, notes = "";
                 using (HttpClient http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) })
                 {
-                    json = await http.GetStringAsync(KAINOS_RAW + "version.json");
+                    json = await http.GetStringAsync((KainosDeltaUpdate.TestBase ?? KAINOS_RAW) + "version.json");
                     JObject o = JObject.Parse(json);
                     string ver = (string)o["ReleaseVersion"] ?? "";
                     string name = (string)o["ReleaseName"] ?? "";
@@ -148,10 +148,16 @@ namespace Thetis
                     }
                     if (!asked && SetupForm.KainosUpdateSkip == ver) return;
                     try { notes = await http.GetStringAsync(KAINOS_RAW + "Documentation/ReleaseNotes/kainos-" + ver + ".md"); } catch { }
-                    using (KainosUpdateNotice n = new KainosUpdateNotice(ver, name, notes, string.IsNullOrEmpty(url) ? KAINOS_RELEASES : url))
+                    // a small update (only the files that changed), if this release and this install allow one
+                    KainosDeltaPlan plan;
+                    try { plan = await KainosDeltaUpdate.Prepare(http, ver); }
+                    catch (Exception pex) { plan = KainosDeltaPlan.No(ver, pex.Message); }
+                    string releases = string.IsNullOrEmpty(url) ? KAINOS_RELEASES : url;
+                    using (KainosUpdateNotice n = new KainosUpdateNotice(ver, name, notes, releases, plan))
                     {
                         n.ShowDialog(this);
                         if (n.Skip) SetupForm.KainosUpdateSkip = ver;
+                        if (n.UpdateNow) new KainosUpdateProgress(plan, this, releases).Show(this);
                     }
                 }
             }
