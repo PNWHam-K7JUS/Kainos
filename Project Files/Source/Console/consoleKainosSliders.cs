@@ -244,7 +244,7 @@ namespace Thetis
             g.Clear(b.Parent != null ? b.Parent.BackColor : KainosUI.Bg);
             bool on = b is CheckBox && ((CheckBox)b).Checked;
             bool hover = b.Enabled && b.ClientRectangle.Contains(b.PointToClient(Cursor.Position));
-            string text = b.Text.Replace("&&", "&");
+            string text = (b.Text.Length > 0 ? b.Text : kainosPadLabel(b)).Replace("&&", "&");
             float px = Math.Min(KainosUI.S(12), b.Height * 0.46f);
             while (px > 7f)
             {
@@ -253,6 +253,18 @@ namespace Thetis
                 px -= 0.5f;
             }
             KainosUI.DrawButton(g, new RectangleF(0.5f, 0.5f, b.Width - 1.5f, b.Height - 1.5f), text, on, b.Enabled, hover, KainosUI.Tone.Gold, px);
+        }
+
+        // GitHub #135: a skin with pictures for the quick recall pad (W1AEX Blue Mix, K2GX, K9CDR, OE3IDE...) clears
+        // its buttons' text (Skin.SetupQuickRecallImages), and Kainos draws its own button in place of the picture,
+        // so they came out blank. Their own labels, as the pad has without such a skin.
+        private string kainosPadLabel(ButtonBase b)
+        {
+            if (ucQuickRecallPad == null) return "";
+            if (b == ucQuickRecallPad.PreviousButton) return "<";
+            if (b == ucQuickRecallPad.ListButton) return "V";
+            if (b == ucQuickRecallPad.NextButton) return ">";
+            return "";
         }
 
         private void kainosButtonResized(object sender, EventArgs e)

@@ -10,6 +10,8 @@ Newest first. Each version's section is written to be copied straight into a Git
 
 **Fixed**
 - **The panadapter still stayed blank after a DirectX error** (GitHub #136, KE3CI). 1.0.19's restart was refused by Windows ("Access is denied"): the lost drawing surface still belonged to the panadapter's window, and a window can have only one. Kainos now clears the old one away properly, and if Windows still refuses, gives the panadapter a fresh window and tries again, then once more 10 s later. If all of that fails it says so, instead of leaving the panadapter blank without a word.
+- **The quick recall buttons next to Band stack were blank** (GitHub #135, Misfit-138) with some skins (W1AEX Blue Mix, K2GX, K9CDR, OE3IDE). Those skins have pictures for the three buttons, so Thetis takes their text away, and the Kainos column draws its own buttons instead of the pictures, leaving nothing on them. They now show < V > with every skin.
+- Technical: `kainosPadLabel` (consoleKainosSliders.cs) gives `kainosButtonPaint` the pad buttons' own labels when the skin cleared their text (Skin.SetupQuickRecallImages).
 - Technical: `ShutdownDX2D` (display.cs) does `ClearState` + `Flush` after releasing the swap chain as well as before (D3D11 destroys a released flip-model swap chain only at a flush); `kainosDxStart` (displayKainos.cs) tries up to 3 times: 2 s after the loss, then on a fresh handle (`Control.RecreateHandle` by reflection on the display target), then 10 s on. For testing, `KAINOS_DX_TEST` in the environment: Ctrl+Alt+Shift+F12 drops the display; `2` refuses the first try; `auto` drops it 25 s and 55 s after start-up.
 
 ### Kainos 1.0.19
