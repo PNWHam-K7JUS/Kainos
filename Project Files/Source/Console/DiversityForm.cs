@@ -170,6 +170,9 @@ namespace Thetis
             udR1.Maximum = udGainMulti.Maximum; //[2.10.3.6]MW0LGE these need to be high so that restore form can recover values
             udR2.Maximum = udGainMulti.Maximum; //this is reset by udGainMulti_ValueChanged below
 
+            // Kainos (GitHub #139): lit green however the window is styled. Kainos's dark style makes it a flat button,
+            // which shows CheckedBackColor when on, not the BackColor Thetis sets; it was a dark brown, so it looked off
+            chkVFOSync.FlatAppearance.CheckedBackColor = Color.LimeGreen;
             chkVFOSync.Checked = console.VFOSync;
 
             //// labelTS2.Visible = false;

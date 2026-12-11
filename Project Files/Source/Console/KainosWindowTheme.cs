@@ -315,7 +315,8 @@ namespace Thetis
                 if ((c is CheckBox && ((CheckBox)c).Appearance == Appearance.Button) || (c is RadioButton && ((RadioButton)c).Appearance == Appearance.Button))
                 {
                     themeButton(b);
-                    b.FlatAppearance.CheckedBackColor = ButtonOn;
+                    // a lit colour the window chose itself (Diversity's green VFO Sync) is kept: ButtonOn hid it (GitHub #139)
+                    if (b.FlatAppearance.CheckedBackColor.IsEmpty) b.FlatAppearance.CheckedBackColor = ButtonOn;
                     return;
                 }
                 if (isDefaultFore(c.ForeColor)) c.ForeColor = Text;
