@@ -198,6 +198,14 @@ namespace Thetis
         private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
         private const uint SWP_NOSIZE = 0x0001;
         private const uint SWP_NOZORDER = 0x0004;
+        private const uint SWP_NOACTIVATE = 0x0010;     // Kainos (GitHub #133)
+        // Kainos (GitHub #133): a floating container that appears on its own (show on TX / RX, RX2, RADE) mustn't take
+        // the keyboard from the console: the spacebar's second press, or its key-up with hold-to-talk, went to the meter
+        // and transmit couldn't be stopped from the keyboard. A click still activates it as usual. What activated it was
+        // OnLoad's one-pixel move on the first show (SWP_NOACTIVATE there now); TopMost is set only when it changes
+        // (ucMeter.setTopMost), since setting it activates the window too.
+        protected override bool ShowWithoutActivation { get { return true; } }
+
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -216,10 +224,10 @@ namespace Thetis
             int originalY = bounds.Y;
 
             // Move the window by 1 pixel
-            SetWindowPos(handle, IntPtr.Zero, originalX + 1, originalY, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
+            SetWindowPos(handle, IntPtr.Zero, originalX + 1, originalY, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 
             // Move it back to the original position
-            SetWindowPos(handle, IntPtr.Zero, originalX, originalY, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
+            SetWindowPos(handle, IntPtr.Zero, originalX, originalY, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
         }
     }
 }

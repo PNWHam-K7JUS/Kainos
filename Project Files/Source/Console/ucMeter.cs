@@ -995,7 +995,10 @@ namespace Thetis
                 if (this.Parent != null)
                 {
                     frmMeterDisplay md = this.Parent as frmMeterDisplay;
-                    if (md != null)
+                    // Kainos (GitHub #133): only when it changes. Setting TopMost (even to the same value) moves the window
+                    // without SWP_NOACTIVATE, so a floating container shown on TX became the active window and took the
+                    // keyboard: the spacebar couldn't stop transmit
+                    if (md != null && md.TopMost != _pinOnTop)
                     {
                         md.TopMost = _pinOnTop;
                     }
