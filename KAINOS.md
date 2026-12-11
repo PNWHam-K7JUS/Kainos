@@ -6,7 +6,7 @@ This file records what Kainos changes compared with Thetis, and why, so that fut
 
 Newest first. Each version's section is written to be copied straight into a GitHub release or post. Full notes for each release are in `Documentation/ReleaseNotes/`.
 
-### Kainos 1.0.20 (not yet released)
+### Kainos 1.0.20
 
 **New**
 - **Small updates.** When a new Kainos is out, **Update now** downloads only the files that changed, usually just Kainos.exe, about 5 MB instead of the 110 MB installer. Kainos keeps running while it downloads. Then choose **Restart now** (Kainos closes, updates in a few seconds and reopens, with the same shortcut settings such as HL2) or **When I close Kainos**. Windows asks for permission once, because Kainos is in Program Files. If a file can't be replaced, every file already copied is put back, so Kainos is never left half-updated. The full installer is still offered next to it, and is used instead when an update adds or removes files. This starts with the update after 1.0.20: 1.0.20 itself is a full install, because it brings the updater.
