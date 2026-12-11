@@ -276,6 +276,15 @@
               />
       </Component>
 
+		<!-- Kainos: copies in the files of a small update (Source/KainosUpdater, Console/KainosDeltaUpdate.cs) -->
+		<Component Guid="*">
+        <File Id="KainosUpdaterEXE"
+              Source="$(var.FilesPath)KainosUpdater.exe"
+              KeyPath="yes"
+			  Checksum="yes"
+              />
+      </Component>
+
 		<!-- Kainos: the VST3 plugin host (Source/KainosVst) -->
 		<Component Guid="*">
         <File Id="KainosVstDLL"

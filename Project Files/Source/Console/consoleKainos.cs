@@ -90,6 +90,7 @@ namespace Thetis
             // started in Classic: the METERS tab's meter stays off (GitHub #70; consoleKainosColumn.cs)
             Shown += (s, e) => { if (!_kainosLayout) kainosDetachMeter(); };
             FormClosing += (s, e) => KainosSpotting.Stop();
+            FormClosed += (s, e) => KainosDeltaUpdate.Closed();      // a small update waiting for Kainos to close
             matchKainosMenuItems();     // consoleKainosLayout.cs
         }
 
